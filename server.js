@@ -26,6 +26,8 @@
  *   - Aggregate findings with world coordinate mapping
  */
 
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -54,6 +56,82 @@ try { pdfParse = require('pdf-parse'); } catch (e) {}
 try { mammoth = require('mammoth'); } catch (e) {}
 try { XLSX = require('xlsx'); } catch (e) {}
 
+// Claude API limit: 5MB for the base64-encoded string.
+// Base64 adds ~33% overhead (raw * 4/3 = base64 size).
+// So raw buffer must be under 5MB * 3/4 = 3.75MB. Use 3.5MB for safety.
+const MAX_CLAUDE_IMAGE_BYTES = 3.5 * 1024 * 1024; // 3.5MB raw → ~4.67MB base64
+async function compressForClaude(buf) {
+  if (!sharp || !buf || buf.length <= MAX_CLAUDE_IMAGE_BYTES) return buf;
+  const sizeMB = (b) => (b.length / 1024 / 1024).toFixed(1);
+  console.log(`[compressForClaude] Image ${sizeMB(buf)}MB exceeds 4.8MB limit`);
+
+  // Step 1: PNG → JPEG 95 (near-lossless, typically 3-5x smaller)
+  const isPNG = buf[0] === 0x89 && buf[1] === 0x50;
+  let compressed = isPNG
+    ? await sharp(buf).jpeg({ quality: 95 }).toBuffer()
+    : buf;
+  console.log(`[compressForClaude] After JPEG95: ${sizeMB(compressed)}MB`);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+
+  // Step 2: JPEG 90
+  compressed = await sharp(buf).jpeg({ quality: 90 }).toBuffer();
+  console.log(`[compressForClaude] After JPEG90: ${sizeMB(compressed)}MB`);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+
+  // Step 3: JPEG 85
+  compressed = await sharp(buf).jpeg({ quality: 85 }).toBuffer();
+  console.log(`[compressForClaude] After JPEG85: ${sizeMB(compressed)}MB`);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+
+  // Step 4: JPEG 75
+  compressed = await sharp(buf).jpeg({ quality: 75 }).toBuffer();
+  console.log(`[compressForClaude] After JPEG75: ${sizeMB(compressed)}MB`);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+
+  // Step 5: Resize down to 4000px max dimension + JPEG 80
+  const meta = await sharp(buf).metadata();
+  const maxDim = Math.max(meta.width || 0, meta.height || 0);
+  if (maxDim > 4000) {
+    compressed = await sharp(buf).resize(4000, 4000, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer();
+    console.log(`[compressForClaude] After resize 4000px + JPEG80: ${sizeMB(compressed)}MB`);
+    if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+  }
+
+  // Step 6: Resize to 3000px + JPEG 75
+  compressed = await sharp(buf).resize(3000, 3000, { fit: 'inside' }).jpeg({ quality: 75 }).toBuffer();
+  console.log(`[compressForClaude] After resize 3000px + JPEG75: ${sizeMB(compressed)}MB`);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return compressed;
+
+  // Step 7: Resize to 2000px + JPEG 70 — guaranteed under 5MB
+  compressed = await sharp(buf).resize(2000, 2000, { fit: 'inside' }).jpeg({ quality: 70 }).toBuffer();
+  console.log(`[compressForClaude] After resize 2000px + JPEG70: ${sizeMB(compressed)}MB`);
+  return compressed;
+}
+
+// Split a single large image into multiple tile buffers (for sending as separate images)
+async function splitImageForClaude(buf) {
+  if (!sharp || !buf) return [buf];
+  if (buf.length <= MAX_CLAUDE_IMAGE_BYTES) return [buf];
+  // First try compression
+  const compressed = await compressForClaude(buf);
+  if (compressed.length <= MAX_CLAUDE_IMAGE_BYTES) return [compressed];
+  // Still too big — split into 2x2 tiles at full quality
+  const meta = await sharp(compressed).metadata();
+  const w = meta.width, h = meta.height;
+  const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2);
+  console.log(`[splitImage] Splitting ${w}x${h} into 2x2 tiles (${hw}x${hh} each)`);
+  const tiles = [];
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 2; col++) {
+      const left = col * hw, top = row * hh;
+      const tw = Math.min(hw, w - left), th = Math.min(hh, h - top);
+      const tile = await sharp(compressed).extract({ left, top, width: tw, height: th }).jpeg({ quality: 95 }).toBuffer();
+      tiles.push(tile);
+    }
+  }
+  console.log(`[splitImage] 4 tiles: ${tiles.map(t => (t.length/1024/1024).toFixed(1) + 'MB').join(', ')}`);
+  return tiles;
+}
 const app = express();
 app.use(express.json());
 app.use(cors({ origin: true, credentials: true }));
@@ -78,6 +156,11 @@ if (!fs.existsSync(screenshotsDir)) fs.mkdirSync(screenshotsDir, { recursive: tr
 // Static screenshots directory for serving images
 const publicScreenshotsDir = path.join(__dirname, 'public', 'screenshots');
 if (!fs.existsSync(publicScreenshotsDir)) fs.mkdirSync(publicScreenshotsDir, { recursive: true });
+
+// ===== CACHE CONFIGURATION =====
+const analysesDir = path.join(__dirname, 'public', 'analyses');
+const analysesIndexPath = path.join(analysesDir, 'analyses-index.json');
+if (!fs.existsSync(analysesDir)) fs.mkdirSync(analysesDir, { recursive: true });
 
 // Multer - 250MB limit for large flattened DXF files
 const upload = multer({
@@ -122,19 +205,113 @@ setInterval(() => {
   }
 }, 60 * 60 * 1000);
 
+// ===== CLAUDE FILES API — Upload images to avoid 5MB base64 limit =====
+const FILES_API_BETA = 'files-api-2025-04-14';
+const uploadedFilesCache = new Map(); // buf hash → file_id
+
+async function uploadFileToClaude(buf, filename) {
+  // Simple hash to avoid re-uploading identical images
+  const crypto = require('crypto');
+  const hash = crypto.createHash('md5').update(buf).digest('hex');
+  if (uploadedFilesCache.has(hash)) {
+    return uploadedFilesCache.get(hash);
+  }
+
+  const mimeType = getMediaType(buf);
+  const ext = mimeType === 'image/jpeg' ? '.jpg' : mimeType === 'image/webp' ? '.webp' : '.png';
+  const fname = filename || `zone_${hash.slice(0, 8)}${ext}`;
+
+  // Build multipart form data manually
+  const boundary = `----FormBoundary${Date.now()}`;
+  const header = `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fname}"\r\nContent-Type: ${mimeType}\r\n\r\n`;
+  const footer = `\r\n--${boundary}--\r\n`;
+  const multipartBody = Buffer.concat([Buffer.from(header), buf, Buffer.from(footer)]);
+
+  const resp = await fetch('https://api.anthropic.com/v1/files', {
+    method: 'POST',
+    headers: {
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-beta': FILES_API_BETA,
+      'Content-Type': `multipart/form-data; boundary=${boundary}`
+    },
+    body: multipartBody
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`Files API upload failed (${resp.status}): ${errText}`);
+  }
+
+  const data = await resp.json();
+  console.log(`📤 Uploaded ${fname} → ${data.id} (${(buf.length / 1024).toFixed(0)}KB)`);
+  uploadedFilesCache.set(hash, data.id);
+  return data.id;
+}
+
+async function deleteClaudeFile(fileId) {
+  try {
+    await fetch(`https://api.anthropic.com/v1/files/${fileId}`, {
+      method: 'DELETE',
+      headers: {
+        'x-api-key': ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': FILES_API_BETA
+      }
+    });
+  } catch (e) { /* best effort cleanup */ }
+}
+
+/**
+ * Build an image content block — uses Files API for large images, base64 for small ones.
+ * Returns { block, fileId } where fileId is set if Files API was used (for cleanup).
+ */
+async function buildImageBlock(buf) {
+  if (!buf || buf.length < 100) return null;
+
+  // Small images (under 3.5MB raw → safe as base64): use inline base64
+  if (buf.length <= MAX_CLAUDE_IMAGE_BYTES) {
+    const mediaType = getMediaType(buf);
+    return {
+      block: {
+        type: 'image',
+        source: { type: 'base64', media_type: mediaType, data: buf.toString('base64') }
+      },
+      fileId: null
+    };
+  }
+
+  // Large images: upload via Files API (up to 500MB supported!)
+  console.log(`📦 Image ${(buf.length / 1024 / 1024).toFixed(1)}MB exceeds base64 limit — using Files API`);
+  const fileId = await uploadFileToClaude(buf);
+  return {
+    block: {
+      type: 'image',
+      source: { type: 'file', file_id: fileId }
+    },
+    fileId
+  };
+}
+
 // ===== CLAUDE API WITH RETRY =====
 async function callClaudeAPI(body, maxRetries = 3) {
   const RETRYABLE = [429, 500, 502, 503, 529];
   const baseDelay = 5000;
+  // Add Files API beta header if any content uses file references
+  const usesFiles = JSON.stringify(body).includes('"type":"file"');
+  const betaHeaders = usesFiles ? FILES_API_BETA : undefined;
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    };
+    if (betaHeaders) headers['anthropic-beta'] = betaHeaders;
+
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
+      headers,
       body: JSON.stringify(body)
     });
 
@@ -1275,7 +1452,7 @@ async function renderDXFWithPython(dxfPath, outputDir) {
     console.log(`   Running: ${pythonCmd} analyze_dxf.py ...`);
 
     const result = execSync(cmd, {
-      timeout: 600000,  // 10 minute timeout for very large files (1M+ entities)
+      timeout: 1200000,  // 20 minute timeout for very large files (1M+ entities, 200MB+)
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe'],
       maxBuffer: 50 * 1024 * 1024  // 50MB buffer
@@ -1310,7 +1487,7 @@ async function renderDXFWithPython(dxfPath, outputDir) {
     console.log(`   Zones: ${jsonResult.total_zones || 0}`);
 
     // v8 uses split_method instead of mode - handle section detection or wide layouts
-    const isWideLayout = jsonResult.aspect_ratio > 5;
+    const isWideLayout = jsonResult.aspect_ratio > 3;
     const isSectionMode = jsonResult.split_method === 'section_detection' || isWideLayout;
 
     if (isSectionMode) {
@@ -1323,7 +1500,8 @@ async function renderDXFWithPython(dxfPath, outputDir) {
         sectionId: zone.zone_id,
         imagePath: zone.image_path,
         bounds: zone.bounds,
-        classification: null,  // To be filled by Claude
+        // Use Python's text-based classification if available, otherwise let Claude classify later
+        classification: zone.classification || null,
         buffer: fs.existsSync(zone.image_path) ? fs.readFileSync(zone.image_path) : null,
         sizeKb: zone.size_kb
       }));
@@ -1395,6 +1573,538 @@ async function renderDXFWithPython(dxfPath, outputDir) {
     console.log(`⚠️ Python render failed: ${e.message}`);
     if (e.stderr) console.log(`   stderr: ${e.stderr.substring(0, 500)}`);
     return null;
+  }
+}
+
+// ===== ANALYSIS CACHE HELPERS =====
+const crypto = require('crypto');
+
+/**
+ * Compute a stable cache key from filename + file size.
+ */
+function computeFileHash(filename, fileSizeBytes) {
+  const input = `${filename}:${fileSizeBytes}`;
+  return crypto.createHash('md5').update(input).digest('hex').substring(0, 16);
+}
+
+/**
+ * Check if a cached analysis exists for this file.
+ */
+function getCachedAnalysis(filename, fileSizeBytes) {
+  try {
+    const hash = computeFileHash(filename, fileSizeBytes);
+    const cacheDir = path.join(analysesDir, hash);
+    const resultPath = path.join(cacheDir, 'result.json');
+
+    if (fs.existsSync(resultPath)) {
+      const data = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+      console.log(`✅ Cache hit: ${filename} → ${hash}`);
+      return { ...data, fromCache: true, cacheKey: hash };
+    }
+  } catch (e) {
+    console.log(`⚠️ Cache read error: ${e.message}`);
+  }
+  return null;
+}
+
+/**
+ * Save analysis result to cache directory.
+ * Also updates the analyses-index.json with metadata.
+ */
+function saveAnalysisToCache(filename, fileSizeBytes, responseData, sessionId) {
+  try {
+    const hash = computeFileHash(filename, fileSizeBytes);
+    const cacheDir = path.join(analysesDir, hash);
+    fs.mkdirSync(cacheDir, { recursive: true });
+
+    // Deep-clone response for storage (avoid storing Buffer objects)
+    const toStore = JSON.parse(JSON.stringify(responseData));
+    toStore.cachedAt = new Date().toISOString();
+    toStore.cacheKey = hash;
+
+    // Copy zone images into cache dir if they exist
+    if (sessionId) {
+      const srcDir = path.join(__dirname, 'public', 'zone-images', sessionId);
+      const dstImgDir = path.join(cacheDir, 'images');
+      if (fs.existsSync(srcDir)) {
+        fs.mkdirSync(dstImgDir, { recursive: true });
+        for (const f of fs.readdirSync(srcDir)) {
+          fs.copyFileSync(path.join(srcDir, f), path.join(dstImgDir, f));
+        }
+        // Rewrite image URLs to point to cache location
+        if (toStore.zoneData) {
+          toStore.zoneData.sessionId = `cached/${hash}`;
+          if (Array.isArray(toStore.zoneData.zones)) {
+            toStore.zoneData.zones = toStore.zoneData.zones.map(z => ({
+              ...z,
+              image_url: z.image_url
+                ? z.image_url.replace(`/zone-images/${sessionId}/`, `/analyses/${hash}/images/`)
+                : z.image_url
+            }));
+          }
+          if (toStore.zoneData.overviewUrl) {
+            toStore.zoneData.overviewUrl = toStore.zoneData.overviewUrl
+              .replace(`/zone-images/${sessionId}/`, `/analyses/${hash}/images/`);
+          }
+          if (toStore.screenshotUrl) {
+            toStore.screenshotUrl = toStore.screenshotUrl
+              .replace(`/zone-images/${sessionId}/`, `/analyses/${hash}/images/`);
+          }
+        }
+      }
+    }
+
+    fs.writeFileSync(path.join(cacheDir, 'result.json'), JSON.stringify(toStore, null, 2));
+
+    // Update index
+    updateAnalysesIndex({
+      cacheKey: hash,
+      filename,
+      fileSizeBytes,
+      cachedAt: toStore.cachedAt,
+      overallScore: responseData.analysis?.overallScore || 0,
+      overallStatus: responseData.analysis?.overallStatus || '',
+      buildingType: responseData.analysis?.buildingType || '',
+      processingTime: responseData.processingTime || '',
+      totalRooms: responseData.zoneData?.globalMetrics?.total_rooms || 0,
+      totalAreaSqm: responseData.zoneData?.globalMetrics?.total_room_area_sqm || 0,
+    });
+
+    console.log(`💾 Saved analysis to cache: ${hash}`);
+  } catch (e) {
+    console.log(`⚠️ Cache write error: ${e.message}`);
+  }
+}
+
+/**
+ * Append or update entry in analyses-index.json.
+ */
+function updateAnalysesIndex(entry) {
+  try {
+    let index = [];
+    if (fs.existsSync(analysesIndexPath)) {
+      index = JSON.parse(fs.readFileSync(analysesIndexPath, 'utf8'));
+    }
+    index = index.filter(e => e.cacheKey !== entry.cacheKey);
+    index.unshift(entry);
+    index = index.slice(0, 50);
+    fs.writeFileSync(analysesIndexPath, JSON.stringify(index, null, 2));
+  } catch (e) {
+    console.log(`⚠️ Index update error: ${e.message}`);
+  }
+}
+
+/**
+ * Return the full analyses history index.
+ */
+function getAnalysisHistory() {
+  try {
+    if (fs.existsSync(analysesIndexPath)) {
+      return JSON.parse(fs.readFileSync(analysesIndexPath, 'utf8'));
+    }
+  } catch (e) {
+    console.log(`⚠️ History read error: ${e.message}`);
+  }
+  return [];
+}
+
+// ===== DXF PROBE — detect text vs color-only files =====
+/**
+ * Quickly probe a DXF file to determine which renderer to use.
+ * Spawns probe_dxf.py to count TEXT, MTEXT, and INSERT entities.
+ * If text_count == 0 and block_count == 0, dxf_parser.py (color-based) should be used.
+ */
+async function probeDXFCharacteristics(dxfPath) {
+  const probeScript = path.join(__dirname, 'probe_dxf.py');
+  if (!fs.existsSync(probeScript)) {
+    console.log('⚠️ probe_dxf.py not found');
+    return null;
+  }
+
+  let pythonCmd = null;
+  for (const cmd of ['python3', 'python', '/usr/bin/python3', '/usr/bin/python']) {
+    try {
+      execSync(`${cmd} --version 2>&1`, { stdio: 'pipe', encoding: 'utf8' });
+      pythonCmd = cmd;
+      break;
+    } catch (e) {}
+  }
+  if (!pythonCmd) return null;
+
+  try {
+    const result = execSync(`${pythonCmd} "${probeScript}" "${dxfPath}"`, {
+      timeout: 60000,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+    return JSON.parse(result.trim());
+  } catch (e) {
+    console.log(`⚠️ DXF probe failed: ${e.message}`);
+    return null;
+  }
+}
+
+// ===== COLOR-BASED DXF RENDERER =====
+/**
+ * Color-based DXF rendering using dxf_parser.py.
+ * Called when probe detects 0 text entities and 0 INSERT blocks.
+ * Returns the same shape as renderDXFZones().
+ */
+async function renderDXFWithColorParser(dxfPath, outputDir) {
+  console.log('🎨 Color-based DXF analysis pipeline (dxf_parser.py)...');
+
+  const pythonScript = path.join(__dirname, 'dxf_parser.py');
+  if (!fs.existsSync(pythonScript)) {
+    console.log('⚠️ dxf_parser.py not found');
+    return null;
+  }
+
+  let pythonCmd = null;
+  for (const cmd of ['python3', 'python', '/usr/bin/python3', '/usr/bin/python']) {
+    try {
+      execSync(`${cmd} --version 2>&1`, { stdio: 'pipe', encoding: 'utf8' });
+      pythonCmd = cmd;
+      break;
+    } catch (e) {}
+  }
+  if (!pythonCmd) return null;
+
+  const outputPath = outputDir || path.join(tmpDir, `dxf-color-${Date.now()}`);
+  fs.mkdirSync(outputPath, { recursive: true });
+
+  try {
+    const cmd = `${pythonCmd} "${pythonScript}" "${dxfPath}" "${outputPath}"`;
+    console.log(`   Running: ${pythonCmd} dxf_parser.py ...`);
+
+    const result = execSync(cmd, {
+      timeout: 1200000,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      maxBuffer: 50 * 1024 * 1024
+    });
+
+    const trimmed = result.trim();
+    const jsonStart = trimmed.indexOf('{');
+    const jsonEnd = trimmed.lastIndexOf('}');
+    let jsonResult;
+
+    if (jsonStart >= 0 && jsonEnd > jsonStart) {
+      jsonResult = JSON.parse(trimmed.substring(jsonStart, jsonEnd + 1));
+    } else {
+      jsonResult = JSON.parse(trimmed);
+    }
+
+    if (!jsonResult.success) {
+      console.log('⚠️ Color parser reported failure:', jsonResult.error);
+      return null;
+    }
+
+    console.log(`✅ Color parser complete in ${jsonResult.timing?.total || 0}s`);
+    console.log(`   ${jsonResult.total_zones} zones, ${jsonResult.total_segments} segments`);
+
+    // Read zone images into buffers — identical to renderDXFZones()
+    const zones = (jsonResult.zones || []).map(zone => ({
+      ...zone,
+      buffer: fs.existsSync(zone.image_path) ? fs.readFileSync(zone.image_path) : null
+    }));
+
+    const overviewBuffer = fs.existsSync(jsonResult.overview_image)
+      ? fs.readFileSync(jsonResult.overview_image) : null;
+
+    return {
+      success: true,
+      zones,
+      overviewBuffer,
+      overviewPath: jsonResult.overview_image,
+      layoutSource: jsonResult.layout_source,
+      totalEntities: jsonResult.total_entities,
+      entityCounts: jsonResult.entity_counts,
+      totalSegments: jsonResult.total_segments,
+      bounds: jsonResult.bounds,
+      aspectRatio: jsonResult.aspect_ratio,
+      timing: jsonResult.timing,
+      globalMetrics: jsonResult.global_metrics || null,
+      dxfUnitToMeters: jsonResult.dxf_unit_to_meters || 0.1,
+      colorSummary: jsonResult.color_summary || null,
+      outputDir: outputPath
+    };
+
+  } catch (e) {
+    console.log(`⚠️ Color parser failed: ${e.message}`);
+    if (e.stderr) console.log(`   stderr: ${e.stderr.substring(0, 500)}`);
+    return null;
+  }
+}
+
+// ===== ZONE-BASED DXF RENDERER (v1.0) =====
+/**
+ * Renders DXF file using render_dxf_zones.py — produces per-zone PNGs using LineCollection.
+ * Returns zone data with buffers for Claude analysis.
+ */
+async function renderDXFZones(dxfPath, outputDir) {
+  console.log('🗺️  Zone-based DXF rendering pipeline...');
+
+  const pythonScript = path.join(__dirname, 'render_dxf_zones.py');
+  if (!fs.existsSync(pythonScript)) {
+    console.log('⚠️ render_dxf_zones.py not found');
+    return null;
+  }
+
+  // Find Python
+  let pythonCmd = null;
+  for (const cmd of ['python3', 'python', '/usr/bin/python3', '/usr/bin/python']) {
+    try {
+      execSync(`${cmd} --version 2>&1`, { stdio: 'pipe', encoding: 'utf8' });
+      pythonCmd = cmd;
+      break;
+    } catch (e) {}
+  }
+  if (!pythonCmd) {
+    console.log('⚠️ Python not available');
+    return null;
+  }
+
+  const outputPath = outputDir || path.join(tmpDir, `dxf-zones-${Date.now()}`);
+  fs.mkdirSync(outputPath, { recursive: true });
+
+  try {
+    const cmd = `${pythonCmd} "${pythonScript}" "${dxfPath}" "${outputPath}"`;
+    console.log(`   Running: ${pythonCmd} render_dxf_zones.py ...`);
+
+    const result = execSync(cmd, {
+      timeout: 1200000,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+      maxBuffer: 50 * 1024 * 1024
+    });
+
+    // Parse JSON from stdout
+    const trimmed = result.trim();
+    const jsonStart = trimmed.indexOf('{');
+    const jsonEnd = trimmed.lastIndexOf('}');
+    let jsonResult;
+
+    if (jsonStart >= 0 && jsonEnd > jsonStart) {
+      jsonResult = JSON.parse(trimmed.substring(jsonStart, jsonEnd + 1));
+    } else {
+      jsonResult = JSON.parse(trimmed);
+    }
+
+    if (!jsonResult.success) {
+      console.log('⚠️ Zone render reported failure:', jsonResult.error);
+      return null;
+    }
+
+    console.log(`✅ Zone render complete in ${jsonResult.timing?.total || 0}s`);
+    console.log(`   Layout: ${jsonResult.layout_source}, ${jsonResult.total_zones} zones, ${jsonResult.total_segments} segments`);
+
+    // Read zone images into buffers
+    const zones = (jsonResult.zones || []).map(zone => ({
+      ...zone,
+      buffer: fs.existsSync(zone.image_path) ? fs.readFileSync(zone.image_path) : null
+    }));
+
+    // Read overview
+    const overviewBuffer = fs.existsSync(jsonResult.overview_image)
+      ? fs.readFileSync(jsonResult.overview_image) : null;
+
+    return {
+      success: true,
+      zones,
+      overviewBuffer,
+      overviewPath: jsonResult.overview_image,
+      layoutSource: jsonResult.layout_source,
+      totalEntities: jsonResult.total_entities,
+      entityCounts: jsonResult.entity_counts,
+      totalSegments: jsonResult.total_segments,
+      bounds: jsonResult.bounds,
+      aspectRatio: jsonResult.aspect_ratio,
+      timing: jsonResult.timing,
+      globalMetrics: jsonResult.global_metrics || null,
+      dxfUnitToMeters: jsonResult.dxf_unit_to_meters || 0.1,
+      outputDir: outputPath
+    };
+
+  } catch (e) {
+    console.log(`⚠️ Zone render failed: ${e.message}`);
+    if (e.stderr) console.log(`   stderr: ${e.stderr.substring(0, 500)}`);
+    return null;
+  }
+}
+
+/**
+ * Analyze each zone individually with Claude Vision.
+ * Returns per-zone findings for display in the UI gallery.
+ */
+async function analyzeZonesWithClaude(zones, globalMetrics) {
+  if (!ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY not configured');
+
+  console.log(`🔬 Analyzing ${zones.length} zones with Claude Vision...`);
+
+  const sortedZones = [...zones]
+    .filter(z => z.buffer && z.buffer.length > 30000)
+    .sort((a, b) => (a.priority || 4) - (b.priority || 4));
+
+  if (sortedZones.length === 0) {
+    console.log('❌ No readable zone images');
+    return { overallScore: 25, status: 'NEEDS_REVIEW', zoneFindings: {}, summary: 'לא נמצאו תמונות קריאות' };
+  }
+
+  console.log(`   Sending ${sortedZones.length} zones (sorted by priority):`);
+  sortedZones.forEach(z => console.log(`      ${z.zone_id} (${z.label_he}) — ${z.size_kb}KB, priority=${z.priority}`));
+
+  // Build multi-image request with labels + metrics context
+  const messageContents = [];
+  const uploadedFileIds = []; // Track Files API uploads for cleanup
+  for (const zone of sortedZones) {
+    let mediaType = 'image/png';
+    if (zone.buffer[0] === 0xFF && zone.buffer[1] === 0xD8) mediaType = 'image/jpeg';
+
+    // Build metrics context for this zone
+    let metricsText = '';
+    const m = zone.metrics;
+    if (m) {
+      const parts = [];
+      if (m.measurements) {
+        const ms = m.measurements;
+        parts.push(`מידות אזור: ${ms.bounding_width_m}×${ms.bounding_depth_m} מ׳ (${ms.bounding_area_m2} מ״ר)`);
+        if (ms.longest_horiz_m) parts.push(`קיר אופקי ארוך: ${ms.longest_horiz_m} מ׳`);
+        if (ms.longest_vert_m) parts.push(`קיר אנכי ארוך: ${ms.longest_vert_m} מ׳`);
+        parts.push(`אורך קווים כולל: ${ms.total_line_length_m} מ׳, ${ms.wall_count_gt_1m} קטעים > 1 מ׳`);
+      }
+      if (m.room_count > 0) {
+        parts.push(`חדרים שזוהו: ${m.room_count} (שטח כולל: ${m.total_area_sqm} מ״ר)`);
+        const topRooms = (m.rooms || []).slice(0, 5).map(r => `${r.area_sqm} מ״ר`).join(', ');
+        if (topRooms) parts.push(`חדרים גדולים: ${topRooms}`);
+      }
+      const obj = m.objects || {};
+      const objParts = [];
+      for (const [k, v] of Object.entries(obj)) {
+        if (v.count > 0) {
+          const names = { sprinklers: 'ספרינקלרים', exits: 'יציאות', stairs: 'מדרגות', fire_doors: 'דלתות אש', detectors: 'גלאים', extinguishers: 'מטפים', hydrants: 'הידרנטים' };
+          objParts.push(`${names[k] || k}: ${v.count}${v.avg_spacing_m ? ` (ריווח ממוצע: ${v.avg_spacing_m} מ׳)` : ''}`);
+        }
+      }
+      if (objParts.length > 0) parts.push(`אלמנטי בטיחות: ${objParts.join(', ')}`);
+      const d = m.distances || {};
+      if (d.max_travel_to_exit_m > 0) parts.push(`מרחק מרבי ליציאה: ${d.max_travel_to_exit_m} מ׳`);
+
+      if (parts.length > 0) metricsText = `\n📊 נתונים מדודים מהוקטורים:\n${parts.join('\n')}`;
+    }
+
+    messageContents.push({
+      type: 'text',
+      text: `📐 אזור: "${zone.label_he}" (${zone.zone_id}) — סוג: ${zone.type}${metricsText}`
+    });
+    const imgBlock = await buildImageBlock(zone.buffer);
+    if (imgBlock) {
+      messageContents.push(imgBlock.block);
+      if (imgBlock.fileId) uploadedFileIds.push(imgBlock.fileId);
+    }
+  }
+
+  const zoneList = sortedZones.map((z, i) => `  ${i+1}. ${z.label_he} (${z.zone_id})`).join('\n');
+
+  // Build global metrics summary
+  let globalMetricsText = '';
+  if (globalMetrics) {
+    const gParts = [];
+    if (globalMetrics.building_width_m) gParts.push(`רוחב מבנה: ${globalMetrics.building_width_m} מ׳`);
+    if (globalMetrics.building_depth_m) gParts.push(`עומק מבנה: ${globalMetrics.building_depth_m} מ׳`);
+    if (globalMetrics.total_room_area_sqm) gParts.push(`שטח חדרים כולל: ${globalMetrics.total_room_area_sqm} מ״ר`);
+    if (globalMetrics.total_rooms) gParts.push(`מספר חדרים: ${globalMetrics.total_rooms}`);
+    const objTotal = globalMetrics.objects_total || {};
+    const objSummary = Object.entries(objTotal).filter(([,c]) => c > 0).map(([k,c]) => {
+      const names = { sprinklers: 'ספרינקלרים', exits: 'יציאות', stairs: 'מדרגות', fire_doors: 'דלתות אש', detectors: 'גלאים', extinguishers: 'מטפים', hydrants: 'הידרנטים' };
+      return `${names[k] || k}: ${c}`;
+    }).join(', ');
+    if (objSummary) gParts.push(`סה״כ אלמנטים: ${objSummary}`);
+    if (globalMetrics.max_travel_to_exit_m > 0) gParts.push(`מרחק מרבי ליציאה (כל הקומות): ${globalMetrics.max_travel_to_exit_m} מ׳`);
+    if (globalMetrics.avg_sprinkler_spacing_m > 0) gParts.push(`ריווח ספרינקלרים ממוצע: ${globalMetrics.avg_sprinkler_spacing_m} מ׳`);
+    if (gParts.length > 0) {
+      globalMetricsText = `\n\n📏 נתוני מדידה כלליים (מחושב מוקטורי DXF, קנ"מ 1:100, יחידת DXF = דצימטר):\n${gParts.join('\n')}`;
+    }
+  }
+
+  const prompt = `אתה יועץ בטיחות אש ישראלי מומחה. קיבלת גם נתוני מדידה מדויקים מהגיאומטריה הוקטורית.
+
+לפניך ${sortedZones.length} אזורים מתוך ערכת תכניות בנייה:
+${zoneList}
+${globalMetricsText}
+
+נתח כל אזור בנפרד — קרא את כל הטקסט בעברית, מידות, הערות, טבלאות וסימנים.
+שלב את נתוני המדידה (אם קיימים) עם הניתוח הוויזואלי לקביעת עמידה בתקנות.
+
+עבור כל אזור, תן:
+- סיכום קצר של מה שנמצא באזור
+- ממצאים חיוביים (דברים שמופיעים ותקינים)
+- בעיות או חוסרים (דברים שחסרים או בעייתיים)
+
+בסוף, תן ציון כולל (0-100) וסיכום כללי של מצב בטיחות האש בתכנית.
+
+החזר JSON בלבד:
+{
+  "overallScore": 0-100,
+  "status": "PASS|FAIL|NEEDS_REVIEW",
+  "summary": "סיכום כולל בעברית — 2-3 משפטים",
+  "buildingType": "סוג המבנה אם ניתן לזהות",
+  "buildingInfo": {
+    "type": "סוג מבנה — מגורים/משרדים/ציבורי/תעשיה",
+    "estimatedFloors": 0,
+    "totalAreaSqm": 0,
+    "floorAreas": [{"floor": "שם הקומה", "area_sqm": 0}],
+    "mainUse": "ייעוד עיקרי",
+    "heightEstimate": "הערכת גובה"
+  },
+  "systemsDetected": ["ספרינקלרים", "גלאי עשן"],
+  "spacingCompliance": {
+    "sprinklers": {"status": "OK|FAIL|UNKNOWN", "avg_m": 0, "max_allowed_m": 4.6, "note": ""},
+    "detectors": {"status": "OK|FAIL|UNKNOWN", "avg_m": 0, "note": ""}
+  },
+  "zoneFindings": {
+    "zone_id": {
+      "summary": "סיכום קצר של האזור",
+      "findings": ["ממצא חיובי 1", "ממצא חיובי 2"],
+      "issues": ["בעיה 1", "בעיה 2"]
+    }
+  },
+  "criticalIssues": ["בעיה קריטית 1"],
+  "recommendations": ["המלצה 1"]
+}`;
+
+  try {
+    const data = await callClaudeAPI({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 6000,
+      temperature: 0,
+      messages: [{
+        role: 'user',
+        content: [...messageContents, { type: 'text', text: prompt }]
+      }]
+    });
+
+    let content = data.content[0].text;
+    content = content.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+
+    const jsonStart = content.indexOf('{');
+    const jsonEnd = content.lastIndexOf('}');
+
+    if (jsonStart === -1 || jsonEnd === -1) {
+      console.log('❌ Invalid JSON response');
+      return { overallScore: 50, status: 'NEEDS_REVIEW', zoneFindings: {}, summary: 'שגיאה בניתוח' };
+    }
+
+    const result = JSON.parse(content.substring(jsonStart, jsonEnd + 1));
+    console.log(`✅ Zone analysis complete: ${result.overallScore}/100`);
+
+    return result;
+
+  } catch (err) {
+    console.log(`⚠️ Zone analysis error: ${err.message}`);
+    return { overallScore: 0, status: 'NEEDS_REVIEW', zoneFindings: {}, summary: `שגיאה: ${err.message}` };
+  } finally {
+    // Cleanup uploaded files
+    for (const fid of uploadedFileIds) deleteClaudeFile(fid);
   }
 }
 
@@ -1788,6 +2498,7 @@ async function analyzeWithClaudeVision(fullImage, zones, customPrompt = null) {
   // Build image array: full image + 9 zones (filter out empty/broken, resize if needed)
   const allBuffers = [fullImage, ...zones];
   const images = [];
+  const uploadedFileIds = [];
 
   for (let i = 0; i < allBuffers.length; i++) {
     let buf = allBuffers[i];
@@ -1795,17 +2506,12 @@ async function analyzeWithClaudeVision(fullImage, zones, customPrompt = null) {
       console.log(`⚠️ Skipping empty/broken image at index ${i}`);
       continue;
     }
-    // Resize if exceeds Claude's 8000px limit
     buf = await ensureMaxSizeBuffer(buf, 7000);
-    const mediaType = getMediaType(buf);
-    images.push({
-      type: "image",
-      source: {
-        type: "base64",
-        media_type: mediaType,
-        data: buf.toString('base64')
-      }
-    });
+    const imgBlock = await buildImageBlock(buf);
+    if (imgBlock) {
+      images.push(imgBlock.block);
+      if (imgBlock.fileId) uploadedFileIds.push(imgBlock.fileId);
+    }
   }
 
   console.log(`   Sending ${images.length} valid images to Claude Vision`);
@@ -1820,32 +2526,36 @@ async function analyzeWithClaudeVision(fullImage, zones, customPrompt = null) {
 נתח את כל התמונות ביחד וצור דוח מקיף.`
   };
 
-  const data = await callClaudeAPI({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 8000,
-    temperature: 0,
-    messages: [{
-      role: 'user',
-      content: [...images, textContent]
-    }]
-  });
-  const content = data.content[0].text;
-
-  console.log('✅ Vision analysis complete');
-
   try {
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (jsonMatch) return JSON.parse(jsonMatch[0]);
-  } catch (e) {
-    console.log('   JSON parse failed, returning raw');
-  }
+    const data = await callClaudeAPI({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 8000,
+      temperature: 0,
+      messages: [{
+        role: 'user',
+        content: [...images, textContent]
+      }]
+    });
+    const content = data.content[0].text;
 
-  return {
-    overallScore: 50,
-    status: 'NEEDS_REVIEW',
-    summary: 'ניתוח ויזואלי',
-    detailedReport: content
-  };
+    console.log('✅ Vision analysis complete');
+
+    try {
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) return JSON.parse(jsonMatch[0]);
+    } catch (e) {
+      console.log('   JSON parse failed, returning raw');
+    }
+
+    return {
+      overallScore: 50,
+      status: 'NEEDS_REVIEW',
+      summary: 'ניתוח ויזואלי',
+      detailedReport: content
+    };
+  } finally {
+    for (const fid of uploadedFileIds) deleteClaudeFile(fid);
+  }
 }
 
 // ===== HYBRID SPATIAL ANALYSIS (v7) =====
@@ -2237,7 +2947,14 @@ async function analyzeHybridZoneWithClaude(zone, analysisType = 'fire-safety') {
   }
 
   let data;
+  let zoneFileId = null;
   try {
+    const imgBlock = await buildImageBlock(imageBuffer);
+    if (!imgBlock) {
+      return { zone_id: zone.zone_id || 'unknown', error: 'Failed to build image', findings: [], objectCounts: {} };
+    }
+    zoneFileId = imgBlock.fileId;
+
     data = await callClaudeAPI({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 4000,
@@ -2245,24 +2962,16 @@ async function analyzeHybridZoneWithClaude(zone, analysisType = 'fire-safety') {
       messages: [{
         role: 'user',
         content: [
-          {
-            type: "image",
-            source: {
-              type: "base64",
-              media_type: mediaType,
-              data: imageBuffer.toString('base64')
-            }
-          },
-          {
-            type: "text",
-            text: prompt
-          }
+          imgBlock.block,
+          { type: "text", text: prompt }
         ]
       }]
     });
   } catch (apiErr) {
     console.log(`⚠️ Claude API error for ${zone.zone_id}: ${apiErr.message}`);
     return { zone_id: zone.zone_id, error: apiErr.message, findings: [], objectCounts: {} };
+  } finally {
+    if (zoneFileId) deleteClaudeFile(zoneFileId);
   }
   const content = (data.content && data.content[0] && data.content[0].text) || '';
 
@@ -2724,13 +3433,22 @@ async function classifySectionsWithClaude(sections) {
 
   for (const section of sections) {
     if (!section.buffer) {
-      classifiedSections.push({ ...section, classification: 'unknown' });
+      classifiedSections.push({ ...section, classification: section.classification || { type: 'unknown' } });
       continue;
     }
 
+    // Skip Claude classification if Python already identified the section type
+    if (section.classification && section.classification.type && section.classification.type !== 'unknown') {
+      console.log(`   Section ${section.sectionId}: ${section.classification.type} (${section.classification.name_he}) — pre-classified by text`);
+      classifiedSections.push(section);
+      continue;
+    }
+
+    let secFileId = null;
     try {
-      const base64 = section.buffer.toString('base64');
-      const mediaType = 'image/png';
+      const imgBlock = await buildImageBlock(section.buffer);
+      if (!imgBlock) { classifiedSections.push({ ...section, classification: { type: 'unknown' } }); continue; }
+      secFileId = imgBlock.fileId;
 
       const data = await callClaudeAPI({
         model: 'claude-sonnet-4-20250514',
@@ -2739,10 +3457,7 @@ async function classifySectionsWithClaude(sections) {
         messages: [{
           role: 'user',
           content: [
-            {
-              type: 'image',
-              source: { type: 'base64', media_type: mediaType, data: base64 }
-            },
+            imgBlock.block,
             {
               type: 'text',
               text: `This is one section from a multi-sheet Israeli building plan (תוכנית בנייה).
@@ -2780,6 +3495,8 @@ IMPORTANT: If you see room layouts with walls and dimensions, it's a floor_plan.
     } catch (err) {
       console.log(`   Section ${section.sectionId} classification error: ${err.message}`);
       classifiedSections.push({ ...section, classification: { type: 'unknown' } });
+    } finally {
+      if (secFileId) deleteClaudeFile(secFileId);
     }
   }
 
@@ -2991,9 +3708,10 @@ async function runRegulationChecks(classifiedSections, additionalContext = {}) {
   console.log(`   Selected ${keySections.length} key sections for analysis:`);
   keySections.forEach(s => console.log(`      ${s.classification?.type || 'unknown'} — ${s.sizeKb || '?'}KB`));
 
-  // Build image array — SKIP any images smaller than 30KB (likely blank)
-  const imageContents = [];
+  // Build image array with per-section context — SKIP blanks
+  const messageContents = [];
   const includedSections = [];
+  const regUploadedFileIds = [];
 
   for (const section of keySections) {
     if (!section.buffer) continue;
@@ -3004,73 +3722,81 @@ async function runRegulationChecks(classifiedSections, additionalContext = {}) {
       continue;
     }
 
-    let mediaType = 'image/png';
-    // Check for JPEG magic bytes
-    if (section.buffer[0] === 0xFF && section.buffer[1] === 0xD8) {
-      mediaType = 'image/jpeg';
-    }
+    // Add section context BEFORE the image so Claude knows what it's looking at
+    const secType = section.classification?.type || 'unknown';
+    const secName = section.classification?.name_he || section.classification?.name || secType;
+    const secDesc = section.classification?.description || '';
+    const secChecks = section.classification?.fire_checks || [];
 
-    imageContents.push({
-      type: 'image',
-      source: {
-        type: 'base64',
-        media_type: mediaType,
-        data: section.buffer.toString('base64')
-      }
+    messageContents.push({
+      type: 'text',
+      text: `📐 גיליון: "${secName}" — ${secDesc}${secChecks.length > 0 ? `. בדוק: ${secChecks.join(', ')}` : ''}`
     });
-    includedSections.push(section);
+
+    const imgBlock = await buildImageBlock(section.buffer);
+    if (imgBlock) {
+      messageContents.push(imgBlock.block);
+      if (imgBlock.fileId) regUploadedFileIds.push(imgBlock.fileId);
+      includedSections.push(section);
+    }
   }
 
-  if (imageContents.length === 0) {
+  if (includedSections.length === 0) {
     console.log('❌ No readable section images — all too small or missing');
     return { overallScore: 25, status: 'NEEDS_REVIEW', regulationResults: [], summary: 'לא נמצאו תמונות קריאות לניתוח' };
   }
 
-  console.log(`📤 Sending ${imageContents.length} images to Claude for regulation analysis...`);
+  console.log(`📤 Sending ${includedSections.length} labeled sections to Claude for regulation analysis...`);
 
-  // Build section labels for the prompt
-  const sectionLabels = includedSections.map((s, i) => `Image ${i+1}: ${s.classification?.type || 'unknown'}`).join(', ');
+  // Build section summary for the prompt
+  const sectionSummary = includedSections.map((s, i) => {
+    const name = s.classification?.name_he || s.classification?.type || 'unknown';
+    return `  ${i+1}. ${name}`;
+  }).join('\n');
 
   // Enhanced regulation prompt with section context
   const prompt = `You are an Israeli fire safety expert (יועץ בטיחות אש).
 
-These are sections from a building plan: ${sectionLabels}
+You have ${includedSections.length} plan sheets, each labeled with its content type:
+${sectionSummary}
 
-For EACH of these 20 fire safety checks, look at the images and determine:
+IMPORTANT: The fire safety notes/legend sheet (רישום שמורות / הערות / לוחות) contains the most critical compliance data — specifications, material ratings, and regulation references. Floor plans show layouts, exits, and stairwells.
+
+For EACH of these 20 fire safety checks, look at ALL the images and determine:
 - PASS: clear evidence found
 - LIKELY_PASS: indirect evidence or referenced via standards
 - FAIL: required but missing
 - NOT_VISIBLE: can't determine from these images
 
-1. Fire resistance classification table (II-222) — ת"י 931
-2. Escape routes (≥2 exits per floor) — סעיף 3.2
-3. Travel distance (≤60m, ≤75m with sprinklers) — סעיף 3.3
-4. Protected stairwells — סעיף 3.4
-5. Headroom ≥2.1m in escape routes — סעיף 3.2.5
-6. Fire doors with ratings (e.g. 90/30) — ת"י 1003
-7. Fire compartmentation (walls, shafts, penetrations) — סעיף 3.6
-8. Sprinkler system — ת"י 1596 / NFPA 13
-9. Water supply system — סעיף 3.8
-10. Fire detection system — ת"י 1220
-11. FM-200 / special suppression — NFPA-2001
-12. Smoke control ventilation — ת"י 1001
-13. Emergency lighting / electrical — ת"י 6439
-14. Fire extinguishers & hose reels — סעיף 3.9
-15. Fire service vehicle access — סעיף 3.10
-16. Gas safety — סעיף 3.11
-17. Elevator shaft protection — סעיף 3.12
-18. Railings (≥1.05m) — ת"י 1142
-19. Building materials fire resistance — ת"י 931
-20. Complete plan set (all sheets present)
+1. סיווג עמידות אש (II-222) — ת"י 931
+2. דרכי מילוט (≥2 יציאות לקומה) — סעיף 3.2
+3. מרחק הליכה (≤60מ, ≤75מ עם ספרינקלרים) — סעיף 3.3
+4. חדרי מדרגות מוגנים — סעיף 3.4
+5. גובה חופשי ≥2.1מ בדרכי מילוט — סעיף 3.2.5
+6. דלתות אש עם דירוג (90/30 וכו') — ת"י 1003
+7. חלוקה למדורים (קירות, פירים, חדירות) — סעיף 3.6
+8. מערכת ספרינקלרים — ת"י 1596 / NFPA 13
+9. מערכת אספקת מים — סעיף 3.8
+10. מערכת גילוי אש — ת"י 1220
+11. מערכת כיבוי מיוחדת (FM-200) — NFPA-2001
+12. בקרת עשן ואוורור — ת"י 1001
+13. תאורת חירום / חשמל — ת"י 6439
+14. מטפי כיבוי וגלגלוני כיבוי — סעיף 3.9
+15. גישה לרכב כיבוי אש — סעיף 3.10
+16. בטיחות גז — סעיף 3.11
+17. הגנת פיר מעלית — סעיף 3.12
+18. מעקות בטיחות (≥1.05מ) — ת"י 1142
+19. עמידות אש של חומרי בנייה — ת"י 931
+20. שלמות ערכת התכניות
 
-IMPORTANT: Look carefully at ANY text visible in the images — Hebrew notes, title blocks, tables, dimensions. The notes section contains most of the fire safety specifications.
+IMPORTANT: Look carefully at ALL sheets — especially the fire safety notes/legend sheet (רישום שמורות) which contains specifications, and the floor plans which show layouts and exits. Read ALL Hebrew text, tables, title blocks, and dimension annotations.
 
 Return ONLY a JSON object:
 {
   "overallScore": 0-100,
   "status": "PASS|FAIL|NEEDS_REVIEW",
   "regulationResults": [
-    {"regulationId":"REG-001","name":"Fire Resistance","status":"PASS|FAIL|NEEDS_REVIEW|NOT_VISIBLE","finding":"what you found","confidence":85}
+    {"regulationId":"REG-001","name":"סיווג עמידות אש","nameEn":"Fire Resistance","status":"PASS|FAIL|NEEDS_REVIEW|NOT_VISIBLE","finding":"ממצא בעברית","source_sheet":"fire_safety_notes","confidence":85}
   ],
   "summary": "סיכום בעברית",
   "criticalIssues": [],
@@ -3085,7 +3811,7 @@ Return ONLY a JSON object:
       messages: [{
         role: 'user',
         content: [
-          ...imageContents,
+          ...messageContents,
           { type: 'text', text: prompt }
         ]
       }]
@@ -3135,6 +3861,8 @@ Return ONLY a JSON object:
   } catch (err) {
     console.log(`⚠️ Regulation check error: ${err.message}`);
     return { overallScore: 0, status: 'NEEDS_REVIEW', regulationResults: [], summary: `שגיאה: ${err.message}` };
+  } finally {
+    for (const fid of regUploadedFileIds) deleteClaudeFile(fid);
   }
 }
 
@@ -3773,6 +4501,7 @@ app.get('/api/compliance/:projectId/summary', (req, res) => {
 
 // ===== COMPLIANCE MODE: ANALYZE PLAN (LEGACY) =====
 app.post('/api/plans/analyze', upload.single('planFile'), async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const startTime = Date.now();
   let tempFiles = [];
 
@@ -3791,16 +4520,20 @@ app.post('/api/plans/analyze', upload.single('planFile'), async (req, res) => {
       return res.status(404).json({ error: 'פרויקט לא נמצא - יש להעלות מסמכי ייחוס תחילה' });
     }
 
+    // Fix Hebrew filename encoding
+    let fixedName = req.file.originalname;
+    try { fixedName = Buffer.from(req.file.originalname, 'latin1').toString('utf8'); } catch (e) {}
+
     console.log('\n========================================');
     console.log('📐 COMPLIANCE MODE - Plan Analysis');
-    console.log(`📁 ${req.file.originalname} (${(req.file.size / 1024 / 1024).toFixed(1)}MB)`);
+    console.log(`📁 ${fixedName} (${(req.file.size / 1024 / 1024).toFixed(1)}MB)`);
     console.log(`📋 Project: ${projectId} (${project.requirements.length} requirements)`);
     console.log('========================================\n');
 
     tempFiles.push(req.file.path);
 
     // Extract from ZIP if needed
-    let { filePath, originalName } = extractFromZip(req.file.path, req.file.originalname);
+    let { filePath, originalName } = extractFromZip(req.file.path, fixedName);
     if (filePath !== req.file.path) tempFiles.push(filePath);
 
     const ext = path.extname(originalName).toLowerCase();
@@ -3981,24 +4714,19 @@ app.post('/api/plans/analyze', upload.single('planFile'), async (req, res) => {
       // Vision-based analysis with proper media type detection and resize
       const allBuffers = [fullImage, ...zones];
       const images = [];
+      const compUploadedFileIds = [];
       for (let i = 0; i < allBuffers.length; i++) {
         let buf = allBuffers[i];
-        // Skip empty or corrupted images
         if (!buf || buf.length < 100) {
           console.log(`⚠️ Compliance: Skipping empty/broken image at index ${i}`);
           continue;
         }
-        // Resize if exceeds Claude's 8000px limit
         buf = await ensureMaxSizeBuffer(buf, 7000);
-        const mediaType = getMediaType(buf);
-        images.push({
-          type: "image",
-          source: {
-            type: "base64",
-            media_type: mediaType,
-            data: buf.toString('base64')
-          }
-        });
+        const imgBlock = await buildImageBlock(buf);
+        if (imgBlock) {
+          images.push(imgBlock.block);
+          if (imgBlock.fileId) compUploadedFileIds.push(imgBlock.fileId);
+        }
       }
 
       const textContent = {
@@ -4024,6 +4752,8 @@ app.post('/api/plans/analyze', upload.single('planFile'), async (req, res) => {
         }
       } catch (e) {
         complianceResult = { results: [], overallCompliance: 50, planType: 'לא ידוע' };
+      } finally {
+        for (const fid of compUploadedFileIds) deleteClaudeFile(fid);
       }
     } else if (ext === '.dxf') {
       // Text-based analysis for DXF
@@ -4148,6 +4878,7 @@ app.post('/api/plans/analyze', upload.single('planFile'), async (req, res) => {
 
 // ===== MAIN ANALYSIS ENDPOINT =====
 app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const startTime = Date.now();
   let tempFiles = [];
   let screenshotUrl = null;
@@ -4155,18 +4886,33 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
+    // Fix Hebrew filename encoding (multer decodes as latin1, re-encode to UTF-8)
+    let fixedOriginalName = req.file.originalname;
+    try {
+      fixedOriginalName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+    } catch (e) { /* keep original if conversion fails */ }
+
     console.log('\n========================================');
     console.log('🔥 FIRE SAFETY ANALYSIS v40 (Vision + Flattened DXF)');
-    console.log(`📁 ${req.file.originalname} (${(req.file.size / 1024 / 1024).toFixed(1)}MB)`);
+    console.log(`📁 ${fixedOriginalName} (${(req.file.size / 1024 / 1024).toFixed(1)}MB)`);
     console.log('========================================\n');
 
     tempFiles.push(req.file.path);
 
     // Extract from ZIP if needed
-    let { filePath, originalName } = extractFromZip(req.file.path, req.file.originalname);
+    let { filePath, originalName } = extractFromZip(req.file.path, fixedOriginalName);
     if (filePath !== req.file.path) tempFiles.push(filePath);
 
     const ext = path.extname(originalName).toLowerCase();
+
+    // --- Cache check ---
+    const cacheHit = getCachedAnalysis(originalName, req.file.size);
+    if (cacheHit) {
+      console.log('📦 Returning cached result instantly');
+      tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
+      return res.json(cacheHit);
+    }
+
     let report, analysisData;
 
     // Get custom prompt if specified
@@ -4214,28 +4960,110 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
       };
     }
 
-    // ===== DXF: Direct parsing with Python rendering (or APS+Hybrid if available) =====
+    // ===== DXF: Zone-based rendering + Claude Vision (no APS) =====
     else if (ext === '.dxf') {
-      let pythonResult;
       const outputDir = path.join(tmpDir, `dxf-fire-${Date.now()}`);
 
-      // Try APS+Hybrid first if APS is configured (higher quality rendering)
-      if (APS_CLIENT_ID && puppeteer && sharp) {
-        console.log('🎯 APS available - trying APS+Hybrid pipeline for best quality');
-        pythonResult = await renderDXFWithAPSHybrid(filePath, outputDir);
+      // Probe DXF to decide which renderer to use
+      console.log('🔍 Probing DXF characteristics...');
+      const probe = await probeDXFCharacteristics(filePath);
+      console.log(`   Probe: text=${probe?.text_count ?? '?'}, blocks=${probe?.block_count ?? '?'}`);
 
-        if (pythonResult && pythonResult.apsRendered) {
-          console.log('✅ Using APS-rendered images with Python entity data');
-        } else {
-          console.log('⚠️ APS+Hybrid failed, using Python-only rendering');
+      let zoneResult;
+      const useColorParser = probe && probe.text_count === 0 && probe.block_count === 0;
+
+      if (useColorParser) {
+        console.log('   → No text/blocks detected, using color-based parser');
+        zoneResult = await renderDXFWithColorParser(filePath, outputDir);
+        if (!zoneResult) {
+          console.log('   → Color parser failed, falling back to zone renderer');
+          zoneResult = await renderDXFZones(filePath, outputDir);
+        }
+      } else {
+        console.log('📐 Trying zone-based DXF rendering pipeline...');
+        zoneResult = await renderDXFZones(filePath, outputDir);
+      }
+
+      if (zoneResult && zoneResult.zones && zoneResult.zones.length > 0) {
+        console.log(`🗺️  Zone renderer succeeded: ${zoneResult.zones.length} zones`);
+
+        // Save zone images for serving
+        const sessionId = uuidv4();
+        const sessionDir = path.join(zoneImagesDir, sessionId);
+        fs.mkdirSync(sessionDir, { recursive: true });
+
+        if (zoneResult.overviewBuffer) {
+          fs.writeFileSync(path.join(sessionDir, 'overview.png'), zoneResult.overviewBuffer);
+          screenshotUrl = `/zone-images/${sessionId}/overview.png`;
+        }
+
+        const zonesForResponse = [];
+        for (const zone of zoneResult.zones) {
+          if (zone.buffer) {
+            fs.writeFileSync(path.join(sessionDir, `${zone.zone_id}.png`), zone.buffer);
+            zonesForResponse.push({
+              zone_id: zone.zone_id,
+              label_he: zone.label_he,
+              type: zone.type,
+              priority: zone.priority,
+              image_url: `/zone-images/${sessionId}/${zone.zone_id}.png`,
+              size_kb: zone.size_kb,
+              checks: zone.checks,
+              bounds: zone.bounds,
+              metrics: zone.metrics || null
+            });
+          }
+        }
+
+        // Analyze with Claude (pass global metrics for richer prompt)
+        const analysisResult = await analyzeZonesWithClaude(zoneResult.zones, zoneResult.globalMetrics);
+
+        report = {
+          overallScore: analysisResult.overallScore || 0,
+          status: analysisResult.status || 'NEEDS_REVIEW',
+          buildingType: analysisResult.buildingType || '',
+          buildingInfo: analysisResult.buildingInfo || null,
+          systemsDetected: analysisResult.systemsDetected || [],
+          spacingCompliance: analysisResult.spacingCompliance || null,
+          summary: analysisResult.summary || '',
+          categories: [],
+          criticalIssues: analysisResult.criticalIssues || [],
+          positiveFindings: [],
+          recommendations: analysisResult.recommendations || [],
+          zoneFindings: analysisResult.zoneFindings || {}
+        };
+
+        analysisData = {
+          method: 'Zone-Based Vision Analysis (v2.0)',
+          screenshotUrl,
+          isFlattened: zoneResult.aspectRatio > 3,
+          sectionCount: zonesForResponse.length,
+          entities: zoneResult.totalEntities,
+          hybridAnalysis: false,
+          globalMetrics: zoneResult.globalMetrics || null,
+          zoneData: {
+            sessionId,
+            overviewUrl: screenshotUrl,
+            layoutSource: zoneResult.layoutSource,
+            zones: zonesForResponse,
+            zoneFindings: analysisResult.zoneFindings || {},
+            totalEntities: zoneResult.totalEntities,
+            totalSegments: zoneResult.totalSegments,
+            aspectRatio: zoneResult.aspectRatio,
+            timing: zoneResult.timing
+          }
+        };
+
+        // Cleanup zone render temp dir
+        if (zoneResult.outputDir) {
+          try { fs.rmSync(zoneResult.outputDir, { recursive: true, force: true }); } catch (e) {}
         }
       }
 
-      // Fallback to Python-only rendering
-      if (!pythonResult || (!pythonResult.buffer && !pythonResult.mode)) {
-        console.log('📐 Using DXF parsing pipeline with Python rendering');
-        pythonResult = await renderDXFWithPython(filePath, outputDir);
-      }
+      // Fallback to old pipeline if zone renderer failed
+      else {
+      console.log('📐 Zone renderer unavailable — falling back to legacy pipeline');
+      const pythonResult = await renderDXFWithPython(filePath, outputDir);
 
       // ===== FLATTENED DXF: Sections Mode (v8) =====
       if (pythonResult && pythonResult.mode === 'sections') {
@@ -4263,14 +5091,17 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
         }
 
         analysisData = {
-          method: 'Flattened DXF Section Analysis (v8)',
+          method: 'Section-Aware DXF Analysis (v9)',
           screenshotUrl,
           isFlattened: true,
           sectionCount: pythonResult.sections.length,
           entities: pythonResult.totalEntities,
           regulationChecks: 20,
           hybridAnalysis: false,
-          sections: report.sections || []
+          sections: pythonResult.sections.map(s => ({
+            classification: s.classification || {},
+            sizeKb: s.sizeKb || 0
+          }))
         };
 
         // Cleanup
@@ -4382,7 +5213,8 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
           texts: result.analysis.parsed.texts.length
         };
       }
-    }
+    } // end fallback else block
+    } // end else if (ext === '.dxf')
 
     // ===== Fallback for DWG without Vision =====
     else if (ext === '.dwg' || ext === '.dwf') {
@@ -4405,7 +5237,7 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
     // Build response matching frontend expectations
     // Frontend reads: data.analysis.overallScore, data.analysis.categories, etc.
     // Frontend reads: data.filename (lowercase), data.processingTime
-    res.json({
+    const responsePayload2 = {
       success: true,
       filename: originalName,
       fileName: originalName,  // Keep both for compatibility
@@ -4424,24 +5256,257 @@ app.post('/api/analyze', upload.single('dwgFile'), async (req, res) => {
         positiveFindings: report.positiveFindings || [],
         summary: report.summary || report.detailedReport || '',
         summaryHe: report.summaryHe || report.summary || report.detailedReport || '',
-        hebrewTexts: report.hebrewTexts || []
+        hebrewTexts: report.hebrewTexts || [],
+        regulationResults: report.regulationResults || []
+      },
+      // Analysis data for UI display
+      analysisData: {
+        isFlattened: analysisData.isFlattened || false,
+        sectionCount: analysisData.sectionCount || 0,
+        entities: analysisData.entities || 0,
+        sections: analysisData.sections || [],
+        zoneData: analysisData.zoneData || null
       },
       // Keep raw data for debugging
       metadata: analysisData,
       rawReport: report,
-      // NEW: Hybrid spatial data (zones with entities and pixel coords)
+      // Zone gallery data (from zone-based analysis)
+      zoneData: analysisData.zoneData || null,
+      // Legacy: Hybrid spatial data (zones with entities and pixel coords)
       hybridData: analysisData.hybridAnalysis ? {
         zones: analysisData.hybridZones || [],
         globalBounds: analysisData.globalBounds || null,
         totalZones: analysisData.zones || 0,
         entitiesExtracted: analysisData.entitiesExtracted || 0
       } : null
-    });
+    };
+
+    // --- Save to cache ---
+    const sessionIdForCache = analysisData.zoneData?.sessionId || screenshotId || null;
+    saveAnalysisToCache(originalName, req.file.size, responsePayload2, sessionIdForCache);
+
+    res.json(responsePayload2);
 
   } catch (error) {
     console.error('❌ Error:', error.message);
     tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
     res.status(500).json({ error: error.message });
+  }
+});
+
+// ===== ZONE IMAGES STATIC SERVING =====
+const zoneImagesDir = path.join(__dirname, 'public', 'zone-images');
+if (!fs.existsSync(zoneImagesDir)) fs.mkdirSync(zoneImagesDir, { recursive: true });
+app.use('/zone-images', express.static(zoneImagesDir));
+
+// Serve cached analysis images as static files
+app.use('/analyses', express.static(analysesDir));
+
+// ===== ZONE-BASED DXF ANALYSIS ENDPOINT =====
+app.post('/api/analyze-dxf', upload.single('dwgFile'), async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const startTime = Date.now();
+  let tempFiles = [];
+
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+
+    // Fix Hebrew filename
+    let fixedOriginalName = req.file.originalname;
+    try {
+      fixedOriginalName = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
+    } catch (e) {}
+
+    console.log('\n========================================');
+    console.log('🗺️  ZONE-BASED DXF ANALYSIS v1.0');
+    console.log(`📁 ${fixedOriginalName} (${(req.file.size / 1024 / 1024).toFixed(1)}MB)`);
+    console.log('========================================\n');
+
+    tempFiles.push(req.file.path);
+
+    // Extract from ZIP if needed
+    let { filePath, originalName } = extractFromZip(req.file.path, fixedOriginalName);
+    if (filePath !== req.file.path) tempFiles.push(filePath);
+
+    const ext = path.extname(originalName).toLowerCase();
+    if (ext !== '.dxf') {
+      return res.status(400).json({ error: 'This endpoint only supports DXF files' });
+    }
+
+    // --- Cache check ---
+    const cacheHit = getCachedAnalysis(originalName, req.file.size);
+    if (cacheHit) {
+      console.log('📦 Returning cached result instantly');
+      tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
+      return res.json(cacheHit);
+    }
+
+    // Step 1: Probe DXF and select renderer
+    const outputDir = path.join(tmpDir, `dxf-zones-${Date.now()}`);
+
+    console.log('🔍 Probing DXF characteristics...');
+    const probe = await probeDXFCharacteristics(filePath);
+    console.log(`   Probe: text=${probe?.text_count ?? '?'}, blocks=${probe?.block_count ?? '?'}`);
+
+    let zoneResult;
+    const useColorParser = probe && probe.text_count === 0 && probe.block_count === 0;
+
+    if (useColorParser) {
+      console.log('   → No text/blocks detected, using color-based parser');
+      zoneResult = await renderDXFWithColorParser(filePath, outputDir);
+      if (!zoneResult) {
+        console.log('   → Color parser failed, falling back to zone renderer');
+        zoneResult = await renderDXFZones(filePath, outputDir);
+      }
+    } else {
+      console.log('   → Text/blocks detected, using zone renderer');
+      zoneResult = await renderDXFZones(filePath, outputDir);
+    }
+
+    if (!zoneResult || !zoneResult.zones || zoneResult.zones.length === 0) {
+      // Fallback to original pipeline
+      console.log('⚠️ Zone renderer returned no zones — falling back to standard pipeline');
+      const pythonResult = await renderDXFWithPython(filePath, outputDir);
+      if (pythonResult && pythonResult.mode === 'sections') {
+        const report = await analyzeFlattenedDXF(pythonResult);
+        const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+        tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
+        return res.json({ success: true, filename: originalName, processingTime: `${totalTime}s`, analysis: report, fallback: true });
+      }
+      throw new Error('Failed to render DXF zones');
+    }
+
+    // Step 2: Save zone images to public directory for serving
+    const sessionId = uuidv4();
+    const sessionDir = path.join(zoneImagesDir, sessionId);
+    fs.mkdirSync(sessionDir, { recursive: true });
+
+    // Save overview
+    let overviewUrl = null;
+    if (zoneResult.overviewBuffer) {
+      const overviewPath = path.join(sessionDir, 'overview.png');
+      fs.writeFileSync(overviewPath, zoneResult.overviewBuffer);
+      overviewUrl = `/zone-images/${sessionId}/overview.png`;
+    }
+
+    // Save each zone image and build zone data for response
+    const zonesForResponse = [];
+    for (const zone of zoneResult.zones) {
+      if (zone.buffer) {
+        const zonePath = path.join(sessionDir, `${zone.zone_id}.png`);
+        fs.writeFileSync(zonePath, zone.buffer);
+        zonesForResponse.push({
+          zone_id: zone.zone_id,
+          label_he: zone.label_he,
+          type: zone.type,
+          priority: zone.priority,
+          image_url: `/zone-images/${sessionId}/${zone.zone_id}.png`,
+          size_kb: zone.size_kb,
+          dimensions: zone.dimensions,
+          segment_count: zone.segment_count,
+          checks: zone.checks,
+          bounds: zone.bounds,
+          metrics: zone.metrics || null
+        });
+      }
+    }
+
+    console.log(`📸 Saved ${zonesForResponse.length} zone images to /zone-images/${sessionId}/`);
+
+    // Step 3: Analyze all zones with Claude (pass global metrics)
+    const analysisResult = await analyzeZonesWithClaude(zoneResult.zones, zoneResult.globalMetrics);
+
+    const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+    console.log(`\n✅ Zone analysis complete in ${totalTime}s - Score: ${analysisResult.overallScore}`);
+
+    // Cleanup temp files
+    tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
+    if (zoneResult.outputDir) {
+      try { fs.rmSync(zoneResult.outputDir, { recursive: true, force: true }); } catch (e) {}
+    }
+
+    // Response — capture payload for caching
+    const responsePayload = {
+      success: true,
+      filename: originalName,
+      processingTime: `${totalTime}s`,
+      screenshotUrl: overviewUrl,
+      analysisMethod: 'zone-based-vision',
+      analysis: {
+        overallScore: analysisResult.overallScore || 0,
+        overallStatus: analysisResult.status || 'NEEDS_REVIEW',
+        buildingType: analysisResult.buildingType || '',
+        buildingInfo: analysisResult.buildingInfo || null,
+        systemsDetected: analysisResult.systemsDetected || [],
+        spacingCompliance: analysisResult.spacingCompliance || null,
+        categories: [],
+        criticalIssues: analysisResult.criticalIssues || [],
+        positiveFindings: [],
+        summary: analysisResult.summary || '',
+        summaryHe: analysisResult.summary || '',
+        recommendations: analysisResult.recommendations || []
+      },
+      // Zone gallery data
+      zoneData: {
+        sessionId,
+        overviewUrl,
+        layoutSource: zoneResult.layoutSource,
+        zones: zonesForResponse,
+        zoneFindings: analysisResult.zoneFindings || {},
+        totalEntities: zoneResult.totalEntities,
+        totalSegments: zoneResult.totalSegments,
+        aspectRatio: zoneResult.aspectRatio,
+        timing: zoneResult.timing
+      },
+      // Global metrics from vector analysis
+      globalMetrics: zoneResult.globalMetrics || null,
+      // Raw report
+      rawReport: analysisResult,
+      metadata: {
+        version: 'zone-based-v2.0',
+        layoutSource: zoneResult.layoutSource,
+        zonesRendered: zonesForResponse.length,
+        totalEntities: zoneResult.totalEntities
+      }
+    };
+
+    // --- Save to cache ---
+    saveAnalysisToCache(originalName, req.file.size, responsePayload, sessionId);
+
+    res.json(responsePayload);
+
+  } catch (error) {
+    console.error('❌ Error:', error.message);
+    tempFiles.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} });
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ===== ANALYSIS HISTORY ENDPOINTS =====
+app.get('/api/analyses', (req, res) => {
+  try {
+    const history = getAnalysisHistory();
+    res.json({ success: true, analyses: history, count: history.length });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/analyses/:key', (req, res) => {
+  try {
+    const { key } = req.params;
+    // Sanitize key: only hex chars allowed
+    if (!/^[a-f0-9]{16}$/.test(key)) {
+      return res.status(400).json({ error: 'Invalid cache key' });
+    }
+    const resultPath = path.join(analysesDir, key, 'result.json');
+    if (!fs.existsSync(resultPath)) {
+      return res.status(404).json({ error: 'Analysis not found' });
+    }
+    const data = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+    res.json({ ...data, fromCache: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
   }
 });
 

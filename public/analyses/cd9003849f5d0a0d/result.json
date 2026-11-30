@@ -1,0 +1,2326 @@
+{
+  "success": true,
+  "filename": "4615-2חלוקה סופית לשכונת סוכנות ועדה מקומית (1).dxf",
+  "fileName": "4615-2חלוקה סופית לשכונת סוכנות ועדה מקומית (1).dxf",
+  "processingTime": "48.3s",
+  "analysisTime": "48.3",
+  "screenshotUrl": "/analyses/cd9003849f5d0a0d/images/overview.png",
+  "screenshotId": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/overview",
+  "analysisMethod": "vision-high-res",
+  "analysis": {
+    "overallScore": 25,
+    "overallStatus": "FAIL",
+    "buildingType": "אזור עירוני מעורב",
+    "categories": [],
+    "criticalIssues": [
+      "חסרות מערכות ספרינקלרים בכל האזורים",
+      "לא זוהו גלאי עשן או חום",
+      "אין סימון יציאות חירום",
+      "חדרים קטנים מאוד שעלולים להקשות על פינוי",
+      "חסרים חדרי מדרגות מוגנים",
+      "אין מערכת התרעה או כיבוי אש"
+    ],
+    "positiveFindings": [],
+    "summary": "התכנית מציגה אזור עירוני עם מבנים מרובים אך חסרה מערכת בטיחות אש מקיפה. לא זוהו מערכות ספרינקלרים או גלאי עשן ברוב האזורים, והתכנית חסרה פרטי בטיחות חיוניים כמו יציאות חירום וחדרי מדרגות מוגנים.",
+    "summaryHe": "התכנית מציגה אזור עירוני עם מבנים מרובים אך חסרה מערכת בטיחות אש מקיפה. לא זוהו מערכות ספרינקלרים או גלאי עשן ברוב האזורים, והתכנית חסרה פרטי בטיחות חיוניים כמו יציאות חירום וחדרי מדרגות מוגנים.",
+    "hebrewTexts": [],
+    "regulationResults": []
+  },
+  "analysisData": {
+    "isFlattened": false,
+    "sectionCount": 9,
+    "entities": 10630,
+    "sections": [],
+    "zoneData": {
+      "sessionId": "21575a0a-31e3-44b5-9fe2-ab9287f441d7",
+      "overviewUrl": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/overview.png",
+      "layoutSource": "grid_3x3",
+      "zones": [
+        {
+          "zone_id": "grid_0",
+          "label_he": "שמאל-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_0.png",
+          "size_kb": 808,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0,
+              "total_line_length_m": 279.9,
+              "wall_count_gt_1m": 77
+            },
+            "rooms": [
+              {
+                "area_sqm": 2,
+                "centroid": [
+                  16082.1,
+                  8877.6
+                ]
+              },
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16083.5,
+                  8877.9
+                ]
+              },
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16085,
+                  8876.3
+                ]
+              }
+            ],
+            "total_area_sqm": 5,
+            "room_count": 3,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_1",
+          "label_he": "מרכז-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_1.png",
+          "size_kb": 704,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0.8,
+              "longest_vert_m": 2.4,
+              "total_line_length_m": 280.8,
+              "wall_count_gt_1m": 56
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16085,
+                  8876.3
+                ]
+              }
+            ],
+            "total_area_sqm": 1.5,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_2",
+          "label_he": "ימין-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_2.png",
+          "size_kb": 627,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 3,
+              "longest_vert_m": 3.4,
+              "total_line_length_m": 350.4,
+              "wall_count_gt_1m": 39
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_3",
+          "label_he": "שמאל-אמצע",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_3.png",
+          "size_kb": 785,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0,
+              "total_line_length_m": 270.5,
+              "wall_count_gt_1m": 67
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.4,
+                "centroid": [
+                  16081.5,
+                  8879.7
+                ]
+              }
+            ],
+            "total_area_sqm": 1.4,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_4",
+          "label_he": "מרכז",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_4.png",
+          "size_kb": 791,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 1.1,
+              "longest_vert_m": 0,
+              "total_line_length_m": 288.1,
+              "wall_count_gt_1m": 68
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.8,
+                "centroid": [
+                  16085.9,
+                  8886.1
+                ]
+              }
+            ],
+            "total_area_sqm": 1.8,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_5",
+          "label_he": "ימין-אמצע",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_5.png",
+          "size_kb": 837,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0.7,
+              "longest_vert_m": 0.7,
+              "total_line_length_m": 320.4,
+              "wall_count_gt_1m": 47
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_6",
+          "label_he": "שמאל-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_6.png",
+          "size_kb": 647,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 4.2,
+              "longest_vert_m": 4.2,
+              "total_line_length_m": 395.5,
+              "wall_count_gt_1m": 13
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_7",
+          "label_he": "מרכז-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_7.png",
+          "size_kb": 521,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 1.1,
+              "longest_vert_m": 0.9,
+              "total_line_length_m": 183,
+              "wall_count_gt_1m": 37
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.8,
+                "centroid": [
+                  16085.9,
+                  8886.1
+                ]
+              },
+              {
+                "area_sqm": 1.2,
+                "centroid": [
+                  16089.3,
+                  8890.1
+                ]
+              }
+            ],
+            "total_area_sqm": 3,
+            "room_count": 2,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_8",
+          "label_he": "ימין-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_8.png",
+          "size_kb": 604,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0.7,
+              "total_line_length_m": 208,
+              "wall_count_gt_1m": 33
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        }
+      ],
+      "zoneFindings": {
+        "grid_0": {
+          "summary": "אזור מגורים עם 3 חדרים קטנים וצפיפות קווים גבוהה",
+          "findings": [
+            "זוהו 3 חדרים עם שטח כולל של 5 מ״ר",
+            "תכנון מפורט עם 77 קטעי קיר"
+          ],
+          "issues": [
+            "חדרים קטנים מאוד (1.5-2 מ״ר)",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום מסומנות"
+          ]
+        },
+        "grid_1": {
+          "summary": "אזור מעבר עם מבנה אחד קטן וכבישים מעוקלים",
+          "findings": [
+            "תכנון כבישים מפורט",
+            "חדר אחד בגודל 1.5 מ״ר"
+          ],
+          "issues": [
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום",
+            "גישה מוגבלת למבנים"
+          ]
+        },
+        "grid_2": {
+          "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+          "findings": [
+            "תכנון תשתית מפורט",
+            "קירות ארוכים (עד 3.4 מ')"
+          ],
+          "issues": [
+            "לא זוהו חדרים או מערכות בטיחות",
+            "חסר סימון יציאות חירום"
+          ]
+        },
+        "grid_3": {
+          "summary": "אזור מגורים עם מבנה אחד וחדר קטן",
+          "findings": [
+            "חדר אחד בגודל 1.4 מ״ר",
+            "תכנון מפורט עם 67 קטעי קיר"
+          ],
+          "issues": [
+            "חדר קטן מאוד",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום"
+          ]
+        },
+        "grid_4": {
+          "summary": "אזור מרכזי עם מבנים מרובים וכיכר מרכזית",
+          "findings": [
+            "חדר אחד בגודל 1.8 מ״ר",
+            "תכנון מרכזי עם כיכר",
+            "מבנים מסביב לכיכר"
+          ],
+          "issues": [
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום",
+            "צפיפות מבנים גבוהה"
+          ]
+        },
+        "grid_5": {
+          "summary": "אזור עם מבנים בודדים וכבישים",
+          "findings": [
+            "תכנון כבישים מסודר",
+            "מבנים מפוזרים"
+          ],
+          "issues": [
+            "לא זוהו חדרים",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום"
+          ]
+        },
+        "grid_6": {
+          "summary": "אזור עם תכנית מפורטת של פיתוח עירוני",
+          "findings": [
+            "תכנית מפורטת עם קווים ארוכים (4.2 מ')",
+            "פיתוח עירוני מתוכנן"
+          ],
+          "issues": [
+            "לא זוהו מבנים או חדרים",
+            "חסרות מערכות בטיחות",
+            "תכנית כללית ללא פרטי בטיחות"
+          ]
+        },
+        "grid_7": {
+          "summary": "אזור עם 2 חדרים ותכנון מבנים",
+          "findings": [
+            "2 חדרים עם שטח כולל 3 מ״ר",
+            "חדר גדול יחסית (1.8 מ״ר)"
+          ],
+          "issues": [
+            "חדרים קטנים",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום מסומנות"
+          ]
+        },
+        "grid_8": {
+          "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+          "findings": [
+            "תכנון כבישים מפורט",
+            "מבנים מפוזרים"
+          ],
+          "issues": [
+            "לא זוהו חדרים",
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום"
+          ]
+        }
+      },
+      "totalEntities": 10630,
+      "totalSegments": 22807,
+      "aspectRatio": 0.9,
+      "timing": {
+        "load": 1.7,
+        "collect": 0.4,
+        "overview_render": 0.5,
+        "total": 7.1
+      }
+    }
+  },
+  "metadata": {
+    "method": "Zone-Based Vision Analysis (v2.0)",
+    "screenshotUrl": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/overview.png",
+    "isFlattened": false,
+    "sectionCount": 9,
+    "entities": 10630,
+    "hybridAnalysis": false,
+    "globalMetrics": {
+      "building_width_m": 21.1,
+      "building_depth_m": 24.3,
+      "total_room_area_sqm": 12.7,
+      "total_rooms": 8,
+      "objects_total": {
+        "sprinklers": 0,
+        "exits": 0,
+        "stairs": 0,
+        "fire_doors": 0,
+        "detectors": 0,
+        "extinguishers": 0,
+        "hydrants": 0
+      },
+      "max_travel_to_exit_m": 0,
+      "avg_sprinkler_spacing_m": 0,
+      "avg_detector_spacing_m": 0
+    },
+    "zoneData": {
+      "sessionId": "21575a0a-31e3-44b5-9fe2-ab9287f441d7",
+      "overviewUrl": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/overview.png",
+      "layoutSource": "grid_3x3",
+      "zones": [
+        {
+          "zone_id": "grid_0",
+          "label_he": "שמאל-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_0.png",
+          "size_kb": 808,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0,
+              "total_line_length_m": 279.9,
+              "wall_count_gt_1m": 77
+            },
+            "rooms": [
+              {
+                "area_sqm": 2,
+                "centroid": [
+                  16082.1,
+                  8877.6
+                ]
+              },
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16083.5,
+                  8877.9
+                ]
+              },
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16085,
+                  8876.3
+                ]
+              }
+            ],
+            "total_area_sqm": 5,
+            "room_count": 3,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_1",
+          "label_he": "מרכז-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_1.png",
+          "size_kb": 704,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0.8,
+              "longest_vert_m": 2.4,
+              "total_line_length_m": 280.8,
+              "wall_count_gt_1m": 56
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.5,
+                "centroid": [
+                  16085,
+                  8876.3
+                ]
+              }
+            ],
+            "total_area_sqm": 1.5,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_2",
+          "label_he": "ימין-עליון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_2.png",
+          "size_kb": 627,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88704.2654134993,
+            "y_max": 88794.08790560345
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 3,
+              "longest_vert_m": 3.4,
+              "total_line_length_m": 350.4,
+              "wall_count_gt_1m": 39
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_3",
+          "label_he": "שמאל-אמצע",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_3.png",
+          "size_kb": 785,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0,
+              "total_line_length_m": 270.5,
+              "wall_count_gt_1m": 67
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.4,
+                "centroid": [
+                  16081.5,
+                  8879.7
+                ]
+              }
+            ],
+            "total_area_sqm": 1.4,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_4",
+          "label_he": "מרכז",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_4.png",
+          "size_kb": 791,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 1.1,
+              "longest_vert_m": 0,
+              "total_line_length_m": 288.1,
+              "wall_count_gt_1m": 68
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.8,
+                "centroid": [
+                  16085.9,
+                  8886.1
+                ]
+              }
+            ],
+            "total_area_sqm": 1.8,
+            "room_count": 1,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_5",
+          "label_he": "ימין-אמצע",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_5.png",
+          "size_kb": 837,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88780.61453178783,
+            "y_max": 88870.43702389197
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0.7,
+              "longest_vert_m": 0.7,
+              "total_line_length_m": 320.4,
+              "wall_count_gt_1m": 47
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_6",
+          "label_he": "שמאל-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_6.png",
+          "size_kb": 647,
+          "checks": [],
+          "bounds": {
+            "x_min": 160778.6203735732,
+            "x_max": 160856.83872007515,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 4.2,
+              "longest_vert_m": 4.2,
+              "total_line_length_m": 395.5,
+              "wall_count_gt_1m": 13
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_7",
+          "label_he": "מרכז-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_7.png",
+          "size_kb": 521,
+          "checks": [],
+          "bounds": {
+            "x_min": 160845.10596809987,
+            "x_max": 160923.3243146018,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 1.1,
+              "longest_vert_m": 0.9,
+              "total_line_length_m": 183,
+              "wall_count_gt_1m": 37
+            },
+            "rooms": [
+              {
+                "area_sqm": 1.8,
+                "centroid": [
+                  16085.9,
+                  8886.1
+                ]
+              },
+              {
+                "area_sqm": 1.2,
+                "centroid": [
+                  16089.3,
+                  8890.1
+                ]
+              }
+            ],
+            "total_area_sqm": 3,
+            "room_count": 2,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "grid_8",
+          "label_he": "ימין-תחתון",
+          "type": "grid_zone",
+          "priority": 2,
+          "image_url": "/zone-images/21575a0a-31e3-44b5-9fe2-ab9287f441d7/grid_8.png",
+          "size_kb": 604,
+          "checks": [],
+          "bounds": {
+            "x_min": 160911.59156262653,
+            "x_max": 160989.80990912847,
+            "y_min": 88856.96365007634,
+            "y_max": 88946.78614218048
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 7.8,
+              "bounding_depth_m": 9,
+              "bounding_area_m2": 70.3,
+              "longest_horiz_m": 0,
+              "longest_vert_m": 0.7,
+              "total_line_length_m": 208,
+              "wall_count_gt_1m": 33
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        }
+      ],
+      "zoneFindings": {
+        "grid_0": {
+          "summary": "אזור מגורים עם 3 חדרים קטנים וצפיפות קווים גבוהה",
+          "findings": [
+            "זוהו 3 חדרים עם שטח כולל של 5 מ״ר",
+            "תכנון מפורט עם 77 קטעי קיר"
+          ],
+          "issues": [
+            "חדרים קטנים מאוד (1.5-2 מ״ר)",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום מסומנות"
+          ]
+        },
+        "grid_1": {
+          "summary": "אזור מעבר עם מבנה אחד קטן וכבישים מעוקלים",
+          "findings": [
+            "תכנון כבישים מפורט",
+            "חדר אחד בגודל 1.5 מ״ר"
+          ],
+          "issues": [
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום",
+            "גישה מוגבלת למבנים"
+          ]
+        },
+        "grid_2": {
+          "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+          "findings": [
+            "תכנון תשתית מפורט",
+            "קירות ארוכים (עד 3.4 מ')"
+          ],
+          "issues": [
+            "לא זוהו חדרים או מערכות בטיחות",
+            "חסר סימון יציאות חירום"
+          ]
+        },
+        "grid_3": {
+          "summary": "אזור מגורים עם מבנה אחד וחדר קטן",
+          "findings": [
+            "חדר אחד בגודל 1.4 מ״ר",
+            "תכנון מפורט עם 67 קטעי קיר"
+          ],
+          "issues": [
+            "חדר קטן מאוד",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום"
+          ]
+        },
+        "grid_4": {
+          "summary": "אזור מרכזי עם מבנים מרובים וכיכר מרכזית",
+          "findings": [
+            "חדר אחד בגודל 1.8 מ״ר",
+            "תכנון מרכזי עם כיכר",
+            "מבנים מסביב לכיכר"
+          ],
+          "issues": [
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום",
+            "צפיפות מבנים גבוהה"
+          ]
+        },
+        "grid_5": {
+          "summary": "אזור עם מבנים בודדים וכבישים",
+          "findings": [
+            "תכנון כבישים מסודר",
+            "מבנים מפוזרים"
+          ],
+          "issues": [
+            "לא זוהו חדרים",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום"
+          ]
+        },
+        "grid_6": {
+          "summary": "אזור עם תכנית מפורטת של פיתוח עירוני",
+          "findings": [
+            "תכנית מפורטת עם קווים ארוכים (4.2 מ')",
+            "פיתוח עירוני מתוכנן"
+          ],
+          "issues": [
+            "לא זוהו מבנים או חדרים",
+            "חסרות מערכות בטיחות",
+            "תכנית כללית ללא פרטי בטיחות"
+          ]
+        },
+        "grid_7": {
+          "summary": "אזור עם 2 חדרים ותכנון מבנים",
+          "findings": [
+            "2 חדרים עם שטח כולל 3 מ״ר",
+            "חדר גדול יחסית (1.8 מ״ר)"
+          ],
+          "issues": [
+            "חדרים קטנים",
+            "חסרות מערכות בטיחות אש",
+            "אין יציאות חירום מסומנות"
+          ]
+        },
+        "grid_8": {
+          "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+          "findings": [
+            "תכנון כבישים מפורט",
+            "מבנים מפוזרים"
+          ],
+          "issues": [
+            "לא זוהו חדרים",
+            "חסרות מערכות בטיחות אש",
+            "אין סימון יציאות חירום"
+          ]
+        }
+      },
+      "totalEntities": 10630,
+      "totalSegments": 22807,
+      "aspectRatio": 0.9,
+      "timing": {
+        "load": 1.7,
+        "collect": 0.4,
+        "overview_render": 0.5,
+        "total": 7.1
+      }
+    }
+  },
+  "rawReport": {
+    "overallScore": 25,
+    "status": "FAIL",
+    "buildingType": "אזור עירוני מעורב",
+    "buildingInfo": {
+      "type": "מעורב - מגורים וציבורי",
+      "estimatedFloors": 2,
+      "totalAreaSqm": 632.7,
+      "floorAreas": [
+        {
+          "floor": "קומת קרקע",
+          "area_sqm": 632.7
+        }
+      ],
+      "mainUse": "אזור עירוני מעורב עם מבנים למגורים ושימושים ציבוריים",
+      "heightEstimate": "2-3 קומות"
+    },
+    "systemsDetected": [],
+    "spacingCompliance": {
+      "sprinklers": {
+        "status": "FAIL",
+        "avg_m": 0,
+        "max_allowed_m": 4.6,
+        "note": "לא זוהו מערכות ספרינקלרים באף אזור"
+      },
+      "detectors": {
+        "status": "FAIL",
+        "avg_m": 0,
+        "note": "לא זוהו גלאי עשן או חום"
+      }
+    },
+    "summary": "התכנית מציגה אזור עירוני עם מבנים מרובים אך חסרה מערכת בטיחות אש מקיפה. לא זוהו מערכות ספרינקלרים או גלאי עשן ברוב האזורים, והתכנית חסרה פרטי בטיחות חיוניים כמו יציאות חירום וחדרי מדרגות מוגנים.",
+    "categories": [],
+    "criticalIssues": [
+      "חסרות מערכות ספרינקלרים בכל האזורים",
+      "לא זוהו גלאי עשן או חום",
+      "אין סימון יציאות חירום",
+      "חדרים קטנים מאוד שעלולים להקשות על פינוי",
+      "חסרים חדרי מדרגות מוגנים",
+      "אין מערכת התרעה או כיבוי אש"
+    ],
+    "positiveFindings": [],
+    "recommendations": [
+      "התקנת מערכת ספרינקלרים מקיפה בכל המבנים",
+      "התקנת גלאי עשן וחום בכל החדרים",
+      "סימון ברור של יציאות חירום בכל המבנים",
+      "הוספת חדרי מדרגות מוגנים למבנים רב-קומתיים",
+      "התקנת מערכת התרעה מרכזית",
+      "הרחבת החדרים הקטנים לעמידה בתקנות",
+      "הוספת נתיבי פינוי ברורים ומסומנים"
+    ],
+    "zoneFindings": {
+      "grid_0": {
+        "summary": "אזור מגורים עם 3 חדרים קטנים וצפיפות קווים גבוהה",
+        "findings": [
+          "זוהו 3 חדרים עם שטח כולל של 5 מ״ר",
+          "תכנון מפורט עם 77 קטעי קיר"
+        ],
+        "issues": [
+          "חדרים קטנים מאוד (1.5-2 מ״ר)",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום מסומנות"
+        ]
+      },
+      "grid_1": {
+        "summary": "אזור מעבר עם מבנה אחד קטן וכבישים מעוקלים",
+        "findings": [
+          "תכנון כבישים מפורט",
+          "חדר אחד בגודל 1.5 מ״ר"
+        ],
+        "issues": [
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום",
+          "גישה מוגבלת למבנים"
+        ]
+      },
+      "grid_2": {
+        "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+        "findings": [
+          "תכנון תשתית מפורט",
+          "קירות ארוכים (עד 3.4 מ')"
+        ],
+        "issues": [
+          "לא זוהו חדרים או מערכות בטיחות",
+          "חסר סימון יציאות חירום"
+        ]
+      },
+      "grid_3": {
+        "summary": "אזור מגורים עם מבנה אחד וחדר קטן",
+        "findings": [
+          "חדר אחד בגודל 1.4 מ״ר",
+          "תכנון מפורט עם 67 קטעי קיר"
+        ],
+        "issues": [
+          "חדר קטן מאוד",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום"
+        ]
+      },
+      "grid_4": {
+        "summary": "אזור מרכזי עם מבנים מרובים וכיכר מרכזית",
+        "findings": [
+          "חדר אחד בגודל 1.8 מ״ר",
+          "תכנון מרכזי עם כיכר",
+          "מבנים מסביב לכיכר"
+        ],
+        "issues": [
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום",
+          "צפיפות מבנים גבוהה"
+        ]
+      },
+      "grid_5": {
+        "summary": "אזור עם מבנים בודדים וכבישים",
+        "findings": [
+          "תכנון כבישים מסודר",
+          "מבנים מפוזרים"
+        ],
+        "issues": [
+          "לא זוהו חדרים",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום"
+        ]
+      },
+      "grid_6": {
+        "summary": "אזור עם תכנית מפורטת של פיתוח עירוני",
+        "findings": [
+          "תכנית מפורטת עם קווים ארוכים (4.2 מ')",
+          "פיתוח עירוני מתוכנן"
+        ],
+        "issues": [
+          "לא זוהו מבנים או חדרים",
+          "חסרות מערכות בטיחות",
+          "תכנית כללית ללא פרטי בטיחות"
+        ]
+      },
+      "grid_7": {
+        "summary": "אזור עם 2 חדרים ותכנון מבנים",
+        "findings": [
+          "2 חדרים עם שטח כולל 3 מ״ר",
+          "חדר גדול יחסית (1.8 מ״ר)"
+        ],
+        "issues": [
+          "חדרים קטנים",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום מסומנות"
+        ]
+      },
+      "grid_8": {
+        "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+        "findings": [
+          "תכנון כבישים מפורט",
+          "מבנים מפוזרים"
+        ],
+        "issues": [
+          "לא זוהו חדרים",
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום"
+        ]
+      }
+    }
+  },
+  "zoneData": {
+    "sessionId": "cached/cd9003849f5d0a0d",
+    "overviewUrl": "/analyses/cd9003849f5d0a0d/images/overview.png",
+    "layoutSource": "grid_3x3",
+    "zones": [
+      {
+        "zone_id": "grid_0",
+        "label_he": "שמאל-עליון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_0.png",
+        "size_kb": 808,
+        "checks": [],
+        "bounds": {
+          "x_min": 160778.6203735732,
+          "x_max": 160856.83872007515,
+          "y_min": 88704.2654134993,
+          "y_max": 88794.08790560345
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 0,
+            "longest_vert_m": 0,
+            "total_line_length_m": 279.9,
+            "wall_count_gt_1m": 77
+          },
+          "rooms": [
+            {
+              "area_sqm": 2,
+              "centroid": [
+                16082.1,
+                8877.6
+              ]
+            },
+            {
+              "area_sqm": 1.5,
+              "centroid": [
+                16083.5,
+                8877.9
+              ]
+            },
+            {
+              "area_sqm": 1.5,
+              "centroid": [
+                16085,
+                8876.3
+              ]
+            }
+          ],
+          "total_area_sqm": 5,
+          "room_count": 3,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_1",
+        "label_he": "מרכז-עליון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_1.png",
+        "size_kb": 704,
+        "checks": [],
+        "bounds": {
+          "x_min": 160845.10596809987,
+          "x_max": 160923.3243146018,
+          "y_min": 88704.2654134993,
+          "y_max": 88794.08790560345
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 0.8,
+            "longest_vert_m": 2.4,
+            "total_line_length_m": 280.8,
+            "wall_count_gt_1m": 56
+          },
+          "rooms": [
+            {
+              "area_sqm": 1.5,
+              "centroid": [
+                16085,
+                8876.3
+              ]
+            }
+          ],
+          "total_area_sqm": 1.5,
+          "room_count": 1,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_2",
+        "label_he": "ימין-עליון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_2.png",
+        "size_kb": 627,
+        "checks": [],
+        "bounds": {
+          "x_min": 160911.59156262653,
+          "x_max": 160989.80990912847,
+          "y_min": 88704.2654134993,
+          "y_max": 88794.08790560345
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 3,
+            "longest_vert_m": 3.4,
+            "total_line_length_m": 350.4,
+            "wall_count_gt_1m": 39
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_3",
+        "label_he": "שמאל-אמצע",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_3.png",
+        "size_kb": 785,
+        "checks": [],
+        "bounds": {
+          "x_min": 160778.6203735732,
+          "x_max": 160856.83872007515,
+          "y_min": 88780.61453178783,
+          "y_max": 88870.43702389197
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 0,
+            "longest_vert_m": 0,
+            "total_line_length_m": 270.5,
+            "wall_count_gt_1m": 67
+          },
+          "rooms": [
+            {
+              "area_sqm": 1.4,
+              "centroid": [
+                16081.5,
+                8879.7
+              ]
+            }
+          ],
+          "total_area_sqm": 1.4,
+          "room_count": 1,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_4",
+        "label_he": "מרכז",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_4.png",
+        "size_kb": 791,
+        "checks": [],
+        "bounds": {
+          "x_min": 160845.10596809987,
+          "x_max": 160923.3243146018,
+          "y_min": 88780.61453178783,
+          "y_max": 88870.43702389197
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 1.1,
+            "longest_vert_m": 0,
+            "total_line_length_m": 288.1,
+            "wall_count_gt_1m": 68
+          },
+          "rooms": [
+            {
+              "area_sqm": 1.8,
+              "centroid": [
+                16085.9,
+                8886.1
+              ]
+            }
+          ],
+          "total_area_sqm": 1.8,
+          "room_count": 1,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_5",
+        "label_he": "ימין-אמצע",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_5.png",
+        "size_kb": 837,
+        "checks": [],
+        "bounds": {
+          "x_min": 160911.59156262653,
+          "x_max": 160989.80990912847,
+          "y_min": 88780.61453178783,
+          "y_max": 88870.43702389197
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 0.7,
+            "longest_vert_m": 0.7,
+            "total_line_length_m": 320.4,
+            "wall_count_gt_1m": 47
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_6",
+        "label_he": "שמאל-תחתון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_6.png",
+        "size_kb": 647,
+        "checks": [],
+        "bounds": {
+          "x_min": 160778.6203735732,
+          "x_max": 160856.83872007515,
+          "y_min": 88856.96365007634,
+          "y_max": 88946.78614218048
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 4.2,
+            "longest_vert_m": 4.2,
+            "total_line_length_m": 395.5,
+            "wall_count_gt_1m": 13
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_7",
+        "label_he": "מרכז-תחתון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_7.png",
+        "size_kb": 521,
+        "checks": [],
+        "bounds": {
+          "x_min": 160845.10596809987,
+          "x_max": 160923.3243146018,
+          "y_min": 88856.96365007634,
+          "y_max": 88946.78614218048
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 1.1,
+            "longest_vert_m": 0.9,
+            "total_line_length_m": 183,
+            "wall_count_gt_1m": 37
+          },
+          "rooms": [
+            {
+              "area_sqm": 1.8,
+              "centroid": [
+                16085.9,
+                8886.1
+              ]
+            },
+            {
+              "area_sqm": 1.2,
+              "centroid": [
+                16089.3,
+                8890.1
+              ]
+            }
+          ],
+          "total_area_sqm": 3,
+          "room_count": 2,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "grid_8",
+        "label_he": "ימין-תחתון",
+        "type": "grid_zone",
+        "priority": 2,
+        "image_url": "/analyses/cd9003849f5d0a0d/images/grid_8.png",
+        "size_kb": 604,
+        "checks": [],
+        "bounds": {
+          "x_min": 160911.59156262653,
+          "x_max": 160989.80990912847,
+          "y_min": 88856.96365007634,
+          "y_max": 88946.78614218048
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 7.8,
+            "bounding_depth_m": 9,
+            "bounding_area_m2": 70.3,
+            "longest_horiz_m": 0,
+            "longest_vert_m": 0.7,
+            "total_line_length_m": 208,
+            "wall_count_gt_1m": 33
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      }
+    ],
+    "zoneFindings": {
+      "grid_0": {
+        "summary": "אזור מגורים עם 3 חדרים קטנים וצפיפות קווים גבוהה",
+        "findings": [
+          "זוהו 3 חדרים עם שטח כולל של 5 מ״ר",
+          "תכנון מפורט עם 77 קטעי קיר"
+        ],
+        "issues": [
+          "חדרים קטנים מאוד (1.5-2 מ״ר)",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום מסומנות"
+        ]
+      },
+      "grid_1": {
+        "summary": "אזור מעבר עם מבנה אחד קטן וכבישים מעוקלים",
+        "findings": [
+          "תכנון כבישים מפורט",
+          "חדר אחד בגודל 1.5 מ״ר"
+        ],
+        "issues": [
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום",
+          "גישה מוגבלת למבנים"
+        ]
+      },
+      "grid_2": {
+        "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+        "findings": [
+          "תכנון תשתית מפורט",
+          "קירות ארוכים (עד 3.4 מ')"
+        ],
+        "issues": [
+          "לא זוהו חדרים או מערכות בטיחות",
+          "חסר סימון יציאות חירום"
+        ]
+      },
+      "grid_3": {
+        "summary": "אזור מגורים עם מבנה אחד וחדר קטן",
+        "findings": [
+          "חדר אחד בגודל 1.4 מ״ר",
+          "תכנון מפורט עם 67 קטעי קיר"
+        ],
+        "issues": [
+          "חדר קטן מאוד",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום"
+        ]
+      },
+      "grid_4": {
+        "summary": "אזור מרכזי עם מבנים מרובים וכיכר מרכזית",
+        "findings": [
+          "חדר אחד בגודל 1.8 מ״ר",
+          "תכנון מרכזי עם כיכר",
+          "מבנים מסביב לכיכר"
+        ],
+        "issues": [
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום",
+          "צפיפות מבנים גבוהה"
+        ]
+      },
+      "grid_5": {
+        "summary": "אזור עם מבנים בודדים וכבישים",
+        "findings": [
+          "תכנון כבישים מסודר",
+          "מבנים מפוזרים"
+        ],
+        "issues": [
+          "לא זוהו חדרים",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום"
+        ]
+      },
+      "grid_6": {
+        "summary": "אזור עם תכנית מפורטת של פיתוח עירוני",
+        "findings": [
+          "תכנית מפורטת עם קווים ארוכים (4.2 מ')",
+          "פיתוח עירוני מתוכנן"
+        ],
+        "issues": [
+          "לא זוהו מבנים או חדרים",
+          "חסרות מערכות בטיחות",
+          "תכנית כללית ללא פרטי בטיחות"
+        ]
+      },
+      "grid_7": {
+        "summary": "אזור עם 2 חדרים ותכנון מבנים",
+        "findings": [
+          "2 חדרים עם שטח כולל 3 מ״ר",
+          "חדר גדול יחסית (1.8 מ״ר)"
+        ],
+        "issues": [
+          "חדרים קטנים",
+          "חסרות מערכות בטיחות אש",
+          "אין יציאות חירום מסומנות"
+        ]
+      },
+      "grid_8": {
+        "summary": "אזור עם מבנים בודדים וכבישים מעוקלים",
+        "findings": [
+          "תכנון כבישים מפורט",
+          "מבנים מפוזרים"
+        ],
+        "issues": [
+          "לא זוהו חדרים",
+          "חסרות מערכות בטיחות אש",
+          "אין סימון יציאות חירום"
+        ]
+      }
+    },
+    "totalEntities": 10630,
+    "totalSegments": 22807,
+    "aspectRatio": 0.9,
+    "timing": {
+      "load": 1.7,
+      "collect": 0.4,
+      "overview_render": 0.5,
+      "total": 7.1
+    }
+  },
+  "hybridData": null,
+  "cachedAt": "2026-03-08T15:36:55.418Z",
+  "cacheKey": "cd9003849f5d0a0d"
+}

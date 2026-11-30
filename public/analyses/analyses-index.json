@@ -1,0 +1,26 @@
+[
+  {
+    "cacheKey": "cd9003849f5d0a0d",
+    "filename": "4615-2חלוקה סופית לשכונת סוכנות ועדה מקומית (1).dxf",
+    "fileSizeBytes": 10187675,
+    "cachedAt": "2026-03-08T15:36:55.418Z",
+    "overallScore": 25,
+    "overallStatus": "FAIL",
+    "buildingType": "אזור עירוני מעורב",
+    "processingTime": "48.3s",
+    "totalRooms": 0,
+    "totalAreaSqm": 0
+  },
+  {
+    "cacheKey": "f67c3f0383baf8cb",
+    "filename": "תוכנית מתוקנת 3 אושרה.dxf",
+    "fileSizeBytes": 212263665,
+    "cachedAt": "2026-03-08T15:35:39.563Z",
+    "overallScore": 75,
+    "overallStatus": "NEEDS_REVIEW",
+    "buildingType": "מבנה מגורים רב-קומתי",
+    "processingTime": "267.3s",
+    "totalRooms": 0,
+    "totalAreaSqm": 0
+  }
+]

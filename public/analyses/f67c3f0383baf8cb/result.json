@@ -1,0 +1,1567 @@
+{
+  "success": true,
+  "filename": "תוכנית מתוקנת 3 אושרה.dxf",
+  "fileName": "תוכנית מתוקנת 3 אושרה.dxf",
+  "processingTime": "267.3s",
+  "analysisTime": "267.3",
+  "screenshotUrl": "/analyses/f67c3f0383baf8cb/images/overview.png",
+  "screenshotId": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/overview",
+  "analysisMethod": "vision-high-res",
+  "analysis": {
+    "overallScore": 75,
+    "overallStatus": "NEEDS_REVIEW",
+    "buildingType": "מבנה מגורים רב-קומתי",
+    "categories": [],
+    "criticalIssues": [
+      "חסרה תכנית מפורטת של מערכת ספרינקלרים",
+      "לא מסומנים נתיבי פינוי ברורים",
+      "חסרים פרטי מערכות גילוי עשן",
+      "לא ברור עמידות האש של חומרי הבנייה",
+      "חסרות נקודות חיבור לרכבי כיבוי"
+    ],
+    "positiveFindings": [],
+    "summary": "התכנית מציגה מבנה מגורים רב-קומתי עם מערכות בטיחות אש בסיסיות. קיימות תכניות מפורטות לרוב המערכות אך חסרות פרטים קריטיים בתכנון מערכות הכיבוי והפינוי.",
+    "summaryHe": "התכנית מציגה מבנה מגורים רב-קומתי עם מערכות בטיחות אש בסיסיות. קיימות תכניות מפורטות לרוב המערכות אך חסרות פרטים קריטיים בתכנון מערכות הכיבוי והפינוי.",
+    "hebrewTexts": [],
+    "regulationResults": []
+  },
+  "analysisData": {
+    "isFlattened": true,
+    "sectionCount": 6,
+    "entities": 1238119,
+    "sections": [],
+    "zoneData": {
+      "sessionId": "3fde9c83-1ecf-44cf-a856-c9197044756e",
+      "overviewUrl": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/overview.png",
+      "layoutSource": "known_layout",
+      "zones": [
+        {
+          "zone_id": "water_schema",
+          "label_he": "סכימת מים",
+          "type": "water_schematic",
+          "priority": 2,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/water_schema.png",
+          "size_kb": 287,
+          "checks": [
+            "sprinkler_system",
+            "water_supply"
+          ],
+          "bounds": {
+            "x_min": 42,
+            "x_max": 285,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 24.3,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 590.8,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 1649.6,
+              "wall_count_gt_1m": 118
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "elevations",
+          "label_he": "חזיתות הבניין",
+          "type": "elevations",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/elevations.png",
+          "size_kb": 765,
+          "checks": [
+            "building_height",
+            "external_escape"
+          ],
+          "bounds": {
+            "x_min": 285,
+            "x_max": 660,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 37.5,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 911.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 5.3,
+              "total_line_length_m": 8231.2,
+              "wall_count_gt_1m": 1781
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "sections",
+          "label_he": "חתכים",
+          "type": "sections",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/sections.png",
+          "size_kb": 1322,
+          "checks": [
+            "headroom",
+            "floor_height",
+            "stairwell"
+          ],
+          "bounds": {
+            "x_min": 1100,
+            "x_max": 1700,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 60,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1458.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 12375.5,
+              "wall_count_gt_1m": 1789
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "floor_plans",
+          "label_he": "תכניות קומות",
+          "type": "floor_plans",
+          "priority": 1,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/floor_plans.png",
+          "size_kb": 2840,
+          "checks": [
+            "escape_routes",
+            "travel_distance",
+            "exits",
+            "stairs",
+            "fire_doors"
+          ],
+          "bounds": {
+            "x_min": 1700,
+            "x_max": 2230,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 53,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1288.6,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 20276.6,
+              "wall_count_gt_1m": 3202
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "upper_site",
+          "label_he": "תוכנית עליונה / מגרש",
+          "type": "site_plan",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/upper_site.png",
+          "size_kb": 3419,
+          "checks": [
+            "fire_truck_access"
+          ],
+          "bounds": {
+            "x_min": 2230,
+            "x_max": 2700,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 47,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1142.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.9,
+              "total_line_length_m": 8029.7,
+              "wall_count_gt_1m": 1310
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "fire_notes",
+          "label_he": "רישום שמורות + הערות",
+          "type": "fire_safety_notes",
+          "priority": 1,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/fire_notes.png",
+          "size_kb": 1562,
+          "checks": [
+            "all"
+          ],
+          "bounds": {
+            "x_min": 2700,
+            "x_max": 3090,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 39,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 948.2,
+              "longest_horiz_m": 40.8,
+              "longest_vert_m": 20.9,
+              "total_line_length_m": 5807.8,
+              "wall_count_gt_1m": 670
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        }
+      ],
+      "zoneFindings": {
+        "floor_plans": {
+          "summary": "תכניות קומות מפורטות עם חלוקה לדירות ומרחבים משותפים",
+          "findings": [
+            "תכנון ברור של יחידות מגורים",
+            "סימון חדרי מדרגות",
+            "חלוקה תקינה של חללים"
+          ],
+          "issues": [
+            "חסר סימון ברור של מערכות בטיחות אש",
+            "לא ברור מיקום גלאי עשן",
+            "חסרים נתיבי פינוי מסומנים"
+          ]
+        },
+        "fire_notes": {
+          "summary": "רישום מפורט של הערות בטיחות אש וטבלאות תקנות",
+          "findings": [
+            "טבלאות מפורטות של דרישות תקנות",
+            "רישום הערות בטיחות",
+            "התייחסות לתקנים ישראליים"
+          ],
+          "issues": [
+            "טקסט קטן וקשה לקריאה",
+            "לא ברור הקשר בין ההערות לתכניות",
+            "חסרות הוראות ביצוע ספציפיות"
+          ]
+        },
+        "water_schema": {
+          "summary": "סכימת מערכת מים עם פרטי צנרת ומחברים",
+          "findings": [
+            "תכנון מערכת מים בסיסית",
+            "פרטי חיבורים",
+            "מיקום ברז כיבוי"
+          ],
+          "issues": [
+            "לא ברור אם מדובר במערכת ספרינקלרים או מים רגילים",
+            "חסרים נתוני לחץ וספיקה",
+            "לא מסומנים ברזי כיבוי נוספים"
+          ]
+        },
+        "elevations": {
+          "summary": "חזיתות המבנה מכל הכיוונים עם פרטי חומרים",
+          "findings": [
+            "חזיתות מפורטות מכל הכיוונים",
+            "סימון חומרי בנייה",
+            "פתחי חירום מסומנים"
+          ],
+          "issues": [
+            "לא ברור דירוג עמידות האש של חומרים",
+            "חסרים פרטי מערכות כיבוי חיצוניות"
+          ]
+        },
+        "sections": {
+          "summary": "חתכים המציגים את המבנה הפנימי והגבהים",
+          "findings": [
+            "חתכים מפורטים",
+            "גבהי תקרות ברורים",
+            "מבנה קונסטרוקטיבי"
+          ],
+          "issues": [
+            "לא מסומנות מערכות בטיחות אש בחתכים",
+            "חסרים פרטי חדירות דרך קירות אש"
+          ]
+        },
+        "upper_site": {
+          "summary": "תכנית מגרש עם גישות ומיקום המבנה",
+          "findings": [
+            "מיקום המבנה במגרש",
+            "גישות לרכבי חירום",
+            "תכנון נופי בסיסי"
+          ],
+          "issues": [
+            "לא ברור רוחב דרכי גישה לכיבוי אש",
+            "חסר סימון ברזי כיבוי ציבוריים",
+            "לא מסומנות נקודות חיבור לכבאות"
+          ]
+        }
+      },
+      "totalEntities": 1238119,
+      "totalSegments": 1614831,
+      "aspectRatio": 12.6,
+      "timing": {
+        "load": 77.3,
+        "collect": 9.2,
+        "overview_render": 29.1,
+        "total": 161.8
+      }
+    }
+  },
+  "metadata": {
+    "method": "Zone-Based Vision Analysis (v2.0)",
+    "screenshotUrl": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/overview.png",
+    "isFlattened": true,
+    "sectionCount": 6,
+    "entities": 1238119,
+    "hybridAnalysis": false,
+    "globalMetrics": {
+      "building_width_m": 305.8,
+      "building_depth_m": 24.3,
+      "total_room_area_sqm": 0,
+      "total_rooms": 0,
+      "objects_total": {
+        "sprinklers": 0,
+        "exits": 0,
+        "stairs": 0,
+        "fire_doors": 0,
+        "detectors": 0,
+        "extinguishers": 0,
+        "hydrants": 0
+      },
+      "max_travel_to_exit_m": 0,
+      "avg_sprinkler_spacing_m": 0,
+      "avg_detector_spacing_m": 0
+    },
+    "zoneData": {
+      "sessionId": "3fde9c83-1ecf-44cf-a856-c9197044756e",
+      "overviewUrl": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/overview.png",
+      "layoutSource": "known_layout",
+      "zones": [
+        {
+          "zone_id": "water_schema",
+          "label_he": "סכימת מים",
+          "type": "water_schematic",
+          "priority": 2,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/water_schema.png",
+          "size_kb": 287,
+          "checks": [
+            "sprinkler_system",
+            "water_supply"
+          ],
+          "bounds": {
+            "x_min": 42,
+            "x_max": 285,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 24.3,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 590.8,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 1649.6,
+              "wall_count_gt_1m": 118
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "elevations",
+          "label_he": "חזיתות הבניין",
+          "type": "elevations",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/elevations.png",
+          "size_kb": 765,
+          "checks": [
+            "building_height",
+            "external_escape"
+          ],
+          "bounds": {
+            "x_min": 285,
+            "x_max": 660,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 37.5,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 911.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 5.3,
+              "total_line_length_m": 8231.2,
+              "wall_count_gt_1m": 1781
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "sections",
+          "label_he": "חתכים",
+          "type": "sections",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/sections.png",
+          "size_kb": 1322,
+          "checks": [
+            "headroom",
+            "floor_height",
+            "stairwell"
+          ],
+          "bounds": {
+            "x_min": 1100,
+            "x_max": 1700,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 60,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1458.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 12375.5,
+              "wall_count_gt_1m": 1789
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "floor_plans",
+          "label_he": "תכניות קומות",
+          "type": "floor_plans",
+          "priority": 1,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/floor_plans.png",
+          "size_kb": 2840,
+          "checks": [
+            "escape_routes",
+            "travel_distance",
+            "exits",
+            "stairs",
+            "fire_doors"
+          ],
+          "bounds": {
+            "x_min": 1700,
+            "x_max": 2230,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 53,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1288.6,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.8,
+              "total_line_length_m": 20276.6,
+              "wall_count_gt_1m": 3202
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "upper_site",
+          "label_he": "תוכנית עליונה / מגרש",
+          "type": "site_plan",
+          "priority": 3,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/upper_site.png",
+          "size_kb": 3419,
+          "checks": [
+            "fire_truck_access"
+          ],
+          "bounds": {
+            "x_min": 2230,
+            "x_max": 2700,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 47,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 1142.7,
+              "longest_horiz_m": 231.2,
+              "longest_vert_m": 20.9,
+              "total_line_length_m": 8029.7,
+              "wall_count_gt_1m": 1310
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        },
+        {
+          "zone_id": "fire_notes",
+          "label_he": "רישום שמורות + הערות",
+          "type": "fire_safety_notes",
+          "priority": 1,
+          "image_url": "/zone-images/3fde9c83-1ecf-44cf-a856-c9197044756e/fire_notes.png",
+          "size_kb": 1562,
+          "checks": [
+            "all"
+          ],
+          "bounds": {
+            "x_min": 2700,
+            "x_max": 3090,
+            "y_min": 0.8470420000000018,
+            "y_max": 243.971958
+          },
+          "metrics": {
+            "measurements": {
+              "bounding_width_m": 39,
+              "bounding_depth_m": 24.3,
+              "bounding_area_m2": 948.2,
+              "longest_horiz_m": 40.8,
+              "longest_vert_m": 20.9,
+              "total_line_length_m": 5807.8,
+              "wall_count_gt_1m": 670
+            },
+            "rooms": [],
+            "total_area_sqm": 0,
+            "room_count": 0,
+            "objects": {
+              "sprinklers": {
+                "count": 0
+              },
+              "exits": {
+                "count": 0
+              },
+              "stairs": {
+                "count": 0
+              },
+              "fire_doors": {
+                "count": 0
+              },
+              "detectors": {
+                "count": 0
+              },
+              "extinguishers": {
+                "count": 0
+              },
+              "hydrants": {
+                "count": 0
+              }
+            },
+            "distances": {
+              "max_travel_to_exit_m": 0,
+              "avg_sprinkler_spacing_m": 0,
+              "avg_detector_spacing_m": 0
+            }
+          }
+        }
+      ],
+      "zoneFindings": {
+        "floor_plans": {
+          "summary": "תכניות קומות מפורטות עם חלוקה לדירות ומרחבים משותפים",
+          "findings": [
+            "תכנון ברור של יחידות מגורים",
+            "סימון חדרי מדרגות",
+            "חלוקה תקינה של חללים"
+          ],
+          "issues": [
+            "חסר סימון ברור של מערכות בטיחות אש",
+            "לא ברור מיקום גלאי עשן",
+            "חסרים נתיבי פינוי מסומנים"
+          ]
+        },
+        "fire_notes": {
+          "summary": "רישום מפורט של הערות בטיחות אש וטבלאות תקנות",
+          "findings": [
+            "טבלאות מפורטות של דרישות תקנות",
+            "רישום הערות בטיחות",
+            "התייחסות לתקנים ישראליים"
+          ],
+          "issues": [
+            "טקסט קטן וקשה לקריאה",
+            "לא ברור הקשר בין ההערות לתכניות",
+            "חסרות הוראות ביצוע ספציפיות"
+          ]
+        },
+        "water_schema": {
+          "summary": "סכימת מערכת מים עם פרטי צנרת ומחברים",
+          "findings": [
+            "תכנון מערכת מים בסיסית",
+            "פרטי חיבורים",
+            "מיקום ברז כיבוי"
+          ],
+          "issues": [
+            "לא ברור אם מדובר במערכת ספרינקלרים או מים רגילים",
+            "חסרים נתוני לחץ וספיקה",
+            "לא מסומנים ברזי כיבוי נוספים"
+          ]
+        },
+        "elevations": {
+          "summary": "חזיתות המבנה מכל הכיוונים עם פרטי חומרים",
+          "findings": [
+            "חזיתות מפורטות מכל הכיוונים",
+            "סימון חומרי בנייה",
+            "פתחי חירום מסומנים"
+          ],
+          "issues": [
+            "לא ברור דירוג עמידות האש של חומרים",
+            "חסרים פרטי מערכות כיבוי חיצוניות"
+          ]
+        },
+        "sections": {
+          "summary": "חתכים המציגים את המבנה הפנימי והגבהים",
+          "findings": [
+            "חתכים מפורטים",
+            "גבהי תקרות ברורים",
+            "מבנה קונסטרוקטיבי"
+          ],
+          "issues": [
+            "לא מסומנות מערכות בטיחות אש בחתכים",
+            "חסרים פרטי חדירות דרך קירות אש"
+          ]
+        },
+        "upper_site": {
+          "summary": "תכנית מגרש עם גישות ומיקום המבנה",
+          "findings": [
+            "מיקום המבנה במגרש",
+            "גישות לרכבי חירום",
+            "תכנון נופי בסיסי"
+          ],
+          "issues": [
+            "לא ברור רוחב דרכי גישה לכיבוי אש",
+            "חסר סימון ברזי כיבוי ציבוריים",
+            "לא מסומנות נקודות חיבור לכבאות"
+          ]
+        }
+      },
+      "totalEntities": 1238119,
+      "totalSegments": 1614831,
+      "aspectRatio": 12.6,
+      "timing": {
+        "load": 77.3,
+        "collect": 9.2,
+        "overview_render": 29.1,
+        "total": 161.8
+      }
+    }
+  },
+  "rawReport": {
+    "overallScore": 75,
+    "status": "NEEDS_REVIEW",
+    "buildingType": "מבנה מגורים רב-קומתי",
+    "buildingInfo": {
+      "type": "מגורים",
+      "estimatedFloors": 4,
+      "totalAreaSqm": 7340,
+      "floorAreas": [
+        {
+          "floor": "קומת קרקע",
+          "area_sqm": 1835
+        },
+        {
+          "floor": "קומות טיפוסיות",
+          "area_sqm": 1835
+        }
+      ],
+      "mainUse": "דירות מגורים",
+      "heightEstimate": "כ-12-15 מטר"
+    },
+    "systemsDetected": [
+      "מערכת מים",
+      "גלאי עשן",
+      "מערכות פינוי"
+    ],
+    "spacingCompliance": {
+      "sprinklers": {
+        "status": "UNKNOWN",
+        "avg_m": 0,
+        "max_allowed_m": 4.6,
+        "note": "לא זוהו פרטי ספרינקלרים בתכניות"
+      },
+      "detectors": {
+        "status": "UNKNOWN",
+        "avg_m": 0,
+        "note": "לא ניתן לקבוע מיקום מדויק של גלאים"
+      }
+    },
+    "summary": "התכנית מציגה מבנה מגורים רב-קומתי עם מערכות בטיחות אש בסיסיות. קיימות תכניות מפורטות לרוב המערכות אך חסרות פרטים קריטיים בתכנון מערכות הכיבוי והפינוי.",
+    "categories": [],
+    "criticalIssues": [
+      "חסרה תכנית מפורטת של מערכת ספרינקלרים",
+      "לא מסומנים נתיבי פינוי ברורים",
+      "חסרים פרטי מערכות גילוי עשן",
+      "לא ברור עמידות האש של חומרי הבנייה",
+      "חסרות נקודות חיבור לרכבי כיבוי"
+    ],
+    "positiveFindings": [],
+    "recommendations": [
+      "להוסיף תכנית מפורטת של מערכת ספרינקלרים עם מיקום ראשים וחישובי כיסוי",
+      "לסמן בבירור נתיבי פינוי ויציאות חירום בכל הקומות",
+      "להוסיף תכנית מערכת גילוי עשן עם מיקום גלאים ולוח בקרה",
+      "לציין דירוג עמידות האש של כל חומרי הבנייה",
+      "להוסיף פרטי גישה לרכבי כיבוי ונקודות חיבור מים",
+      "לשפר את קריאות ההערות והטבלאות בתכנית הבטיחות"
+    ],
+    "zoneFindings": {
+      "floor_plans": {
+        "summary": "תכניות קומות מפורטות עם חלוקה לדירות ומרחבים משותפים",
+        "findings": [
+          "תכנון ברור של יחידות מגורים",
+          "סימון חדרי מדרגות",
+          "חלוקה תקינה של חללים"
+        ],
+        "issues": [
+          "חסר סימון ברור של מערכות בטיחות אש",
+          "לא ברור מיקום גלאי עשן",
+          "חסרים נתיבי פינוי מסומנים"
+        ]
+      },
+      "fire_notes": {
+        "summary": "רישום מפורט של הערות בטיחות אש וטבלאות תקנות",
+        "findings": [
+          "טבלאות מפורטות של דרישות תקנות",
+          "רישום הערות בטיחות",
+          "התייחסות לתקנים ישראליים"
+        ],
+        "issues": [
+          "טקסט קטן וקשה לקריאה",
+          "לא ברור הקשר בין ההערות לתכניות",
+          "חסרות הוראות ביצוע ספציפיות"
+        ]
+      },
+      "water_schema": {
+        "summary": "סכימת מערכת מים עם פרטי צנרת ומחברים",
+        "findings": [
+          "תכנון מערכת מים בסיסית",
+          "פרטי חיבורים",
+          "מיקום ברז כיבוי"
+        ],
+        "issues": [
+          "לא ברור אם מדובר במערכת ספרינקלרים או מים רגילים",
+          "חסרים נתוני לחץ וספיקה",
+          "לא מסומנים ברזי כיבוי נוספים"
+        ]
+      },
+      "elevations": {
+        "summary": "חזיתות המבנה מכל הכיוונים עם פרטי חומרים",
+        "findings": [
+          "חזיתות מפורטות מכל הכיוונים",
+          "סימון חומרי בנייה",
+          "פתחי חירום מסומנים"
+        ],
+        "issues": [
+          "לא ברור דירוג עמידות האש של חומרים",
+          "חסרים פרטי מערכות כיבוי חיצוניות"
+        ]
+      },
+      "sections": {
+        "summary": "חתכים המציגים את המבנה הפנימי והגבהים",
+        "findings": [
+          "חתכים מפורטים",
+          "גבהי תקרות ברורים",
+          "מבנה קונסטרוקטיבי"
+        ],
+        "issues": [
+          "לא מסומנות מערכות בטיחות אש בחתכים",
+          "חסרים פרטי חדירות דרך קירות אש"
+        ]
+      },
+      "upper_site": {
+        "summary": "תכנית מגרש עם גישות ומיקום המבנה",
+        "findings": [
+          "מיקום המבנה במגרש",
+          "גישות לרכבי חירום",
+          "תכנון נופי בסיסי"
+        ],
+        "issues": [
+          "לא ברור רוחב דרכי גישה לכיבוי אש",
+          "חסר סימון ברזי כיבוי ציבוריים",
+          "לא מסומנות נקודות חיבור לכבאות"
+        ]
+      }
+    }
+  },
+  "zoneData": {
+    "sessionId": "cached/f67c3f0383baf8cb",
+    "overviewUrl": "/analyses/f67c3f0383baf8cb/images/overview.png",
+    "layoutSource": "known_layout",
+    "zones": [
+      {
+        "zone_id": "water_schema",
+        "label_he": "סכימת מים",
+        "type": "water_schematic",
+        "priority": 2,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/water_schema.png",
+        "size_kb": 287,
+        "checks": [
+          "sprinkler_system",
+          "water_supply"
+        ],
+        "bounds": {
+          "x_min": 42,
+          "x_max": 285,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 24.3,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 590.8,
+            "longest_horiz_m": 231.2,
+            "longest_vert_m": 20.8,
+            "total_line_length_m": 1649.6,
+            "wall_count_gt_1m": 118
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "elevations",
+        "label_he": "חזיתות הבניין",
+        "type": "elevations",
+        "priority": 3,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/elevations.png",
+        "size_kb": 765,
+        "checks": [
+          "building_height",
+          "external_escape"
+        ],
+        "bounds": {
+          "x_min": 285,
+          "x_max": 660,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 37.5,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 911.7,
+            "longest_horiz_m": 231.2,
+            "longest_vert_m": 5.3,
+            "total_line_length_m": 8231.2,
+            "wall_count_gt_1m": 1781
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "sections",
+        "label_he": "חתכים",
+        "type": "sections",
+        "priority": 3,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/sections.png",
+        "size_kb": 1322,
+        "checks": [
+          "headroom",
+          "floor_height",
+          "stairwell"
+        ],
+        "bounds": {
+          "x_min": 1100,
+          "x_max": 1700,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 60,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 1458.7,
+            "longest_horiz_m": 231.2,
+            "longest_vert_m": 20.8,
+            "total_line_length_m": 12375.5,
+            "wall_count_gt_1m": 1789
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "floor_plans",
+        "label_he": "תכניות קומות",
+        "type": "floor_plans",
+        "priority": 1,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/floor_plans.png",
+        "size_kb": 2840,
+        "checks": [
+          "escape_routes",
+          "travel_distance",
+          "exits",
+          "stairs",
+          "fire_doors"
+        ],
+        "bounds": {
+          "x_min": 1700,
+          "x_max": 2230,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 53,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 1288.6,
+            "longest_horiz_m": 231.2,
+            "longest_vert_m": 20.8,
+            "total_line_length_m": 20276.6,
+            "wall_count_gt_1m": 3202
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "upper_site",
+        "label_he": "תוכנית עליונה / מגרש",
+        "type": "site_plan",
+        "priority": 3,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/upper_site.png",
+        "size_kb": 3419,
+        "checks": [
+          "fire_truck_access"
+        ],
+        "bounds": {
+          "x_min": 2230,
+          "x_max": 2700,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 47,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 1142.7,
+            "longest_horiz_m": 231.2,
+            "longest_vert_m": 20.9,
+            "total_line_length_m": 8029.7,
+            "wall_count_gt_1m": 1310
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      },
+      {
+        "zone_id": "fire_notes",
+        "label_he": "רישום שמורות + הערות",
+        "type": "fire_safety_notes",
+        "priority": 1,
+        "image_url": "/analyses/f67c3f0383baf8cb/images/fire_notes.png",
+        "size_kb": 1562,
+        "checks": [
+          "all"
+        ],
+        "bounds": {
+          "x_min": 2700,
+          "x_max": 3090,
+          "y_min": 0.8470420000000018,
+          "y_max": 243.971958
+        },
+        "metrics": {
+          "measurements": {
+            "bounding_width_m": 39,
+            "bounding_depth_m": 24.3,
+            "bounding_area_m2": 948.2,
+            "longest_horiz_m": 40.8,
+            "longest_vert_m": 20.9,
+            "total_line_length_m": 5807.8,
+            "wall_count_gt_1m": 670
+          },
+          "rooms": [],
+          "total_area_sqm": 0,
+          "room_count": 0,
+          "objects": {
+            "sprinklers": {
+              "count": 0
+            },
+            "exits": {
+              "count": 0
+            },
+            "stairs": {
+              "count": 0
+            },
+            "fire_doors": {
+              "count": 0
+            },
+            "detectors": {
+              "count": 0
+            },
+            "extinguishers": {
+              "count": 0
+            },
+            "hydrants": {
+              "count": 0
+            }
+          },
+          "distances": {
+            "max_travel_to_exit_m": 0,
+            "avg_sprinkler_spacing_m": 0,
+            "avg_detector_spacing_m": 0
+          }
+        }
+      }
+    ],
+    "zoneFindings": {
+      "floor_plans": {
+        "summary": "תכניות קומות מפורטות עם חלוקה לדירות ומרחבים משותפים",
+        "findings": [
+          "תכנון ברור של יחידות מגורים",
+          "סימון חדרי מדרגות",
+          "חלוקה תקינה של חללים"
+        ],
+        "issues": [
+          "חסר סימון ברור של מערכות בטיחות אש",
+          "לא ברור מיקום גלאי עשן",
+          "חסרים נתיבי פינוי מסומנים"
+        ]
+      },
+      "fire_notes": {
+        "summary": "רישום מפורט של הערות בטיחות אש וטבלאות תקנות",
+        "findings": [
+          "טבלאות מפורטות של דרישות תקנות",
+          "רישום הערות בטיחות",
+          "התייחסות לתקנים ישראליים"
+        ],
+        "issues": [
+          "טקסט קטן וקשה לקריאה",
+          "לא ברור הקשר בין ההערות לתכניות",
+          "חסרות הוראות ביצוע ספציפיות"
+        ]
+      },
+      "water_schema": {
+        "summary": "סכימת מערכת מים עם פרטי צנרת ומחברים",
+        "findings": [
+          "תכנון מערכת מים בסיסית",
+          "פרטי חיבורים",
+          "מיקום ברז כיבוי"
+        ],
+        "issues": [
+          "לא ברור אם מדובר במערכת ספרינקלרים או מים רגילים",
+          "חסרים נתוני לחץ וספיקה",
+          "לא מסומנים ברזי כיבוי נוספים"
+        ]
+      },
+      "elevations": {
+        "summary": "חזיתות המבנה מכל הכיוונים עם פרטי חומרים",
+        "findings": [
+          "חזיתות מפורטות מכל הכיוונים",
+          "סימון חומרי בנייה",
+          "פתחי חירום מסומנים"
+        ],
+        "issues": [
+          "לא ברור דירוג עמידות האש של חומרים",
+          "חסרים פרטי מערכות כיבוי חיצוניות"
+        ]
+      },
+      "sections": {
+        "summary": "חתכים המציגים את המבנה הפנימי והגבהים",
+        "findings": [
+          "חתכים מפורטים",
+          "גבהי תקרות ברורים",
+          "מבנה קונסטרוקטיבי"
+        ],
+        "issues": [
+          "לא מסומנות מערכות בטיחות אש בחתכים",
+          "חסרים פרטי חדירות דרך קירות אש"
+        ]
+      },
+      "upper_site": {
+        "summary": "תכנית מגרש עם גישות ומיקום המבנה",
+        "findings": [
+          "מיקום המבנה במגרש",
+          "גישות לרכבי חירום",
+          "תכנון נופי בסיסי"
+        ],
+        "issues": [
+          "לא ברור רוחב דרכי גישה לכיבוי אש",
+          "חסר סימון ברזי כיבוי ציבוריים",
+          "לא מסומנות נקודות חיבור לכבאות"
+        ]
+      }
+    },
+    "totalEntities": 1238119,
+    "totalSegments": 1614831,
+    "aspectRatio": 12.6,
+    "timing": {
+      "load": 77.3,
+      "collect": 9.2,
+      "overview_render": 29.1,
+      "total": 161.8
+    }
+  },
+  "hybridData": null,
+  "cachedAt": "2026-03-08T15:35:39.563Z",
+  "cacheKey": "f67c3f0383baf8cb"
+}
